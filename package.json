@@ -1,0 +1,12 @@
+{
+  "name": "vudat-agent",
+  "version": "4.0.0",
+  "private": true,
+  "scripts": {"start":"node app.cjs","test":"node --test test/*.test.cjs"},
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/vie": "1.0.0",
+    "playwright-core": "1.61.1",
+    "tesseract.js": "6.0.1"
+  }
+}

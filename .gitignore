@@ -1,0 +1,32 @@
+# Local photos, browser profiles, schedules and exports
+Anh-cho-dang/
+VuDat-Photos/
+VuDatAgent/
+TrinhDuyet/
+Lich/
+data.json
+data.json.tmp
+*.vudat
+*.sqlite*
+*.db
+*.log
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.pfx
+*.zip
+*.7z
+
+# Windows and model binaries are supplied with the release
+node_modules/
+/runtime/node.exe
+/runtime/clip/*.onnx
+/*.exe
+*.pdb
+coverage/
+Thumbs.db
+Desktop.ini
+.DS_Store

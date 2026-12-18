@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Vũ Đạt • Trợ lý đăng bài</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="inbox.css">
+<script src="catalog.js" defer></script><script src="branding.js" defer></script><script src="slots.js" defer></script><script src="ui.js" defer></script><script src="planning.js" defer></script>
+<script src="inbox.js" defer></script>
+</head>
+<body>
+<input id="inboxRenderer" hidden type="file" accept="image/jpeg,image/png,image/webp">
+<header><div class="wrap top">
+<img class="logo" src="img/vudat.svg" alt="Vũ Đạt">
+<nav><button data-page="compose" class="active"><i data-i="pen"></i>Soạn bài</button><button data-page="inbox" hidden><i data-i="folder"></i>Thư mục ảnh</button><button data-page="groups"><i data-i="group"></i>Hội nhóm <small id="nGroups">0</small></button><button data-page="plans"><i data-i="calendar"></i>Lịch đăng <small id="nPlans">0</small></button><button data-page="history"><i data-i="history"></i>Lịch sử</button></nav>
+<button class="fb" id="login"><i data-i="facebook"></i>Mở Facebook<i data-i="out"></i></button></div></header>
+<main class="wrap">
+<section id="compose" class="page">
+<div class="heading"><h1>Tạo bài đăng</h1><span class="local"><i data-i="shield"></i>Chạy trên máy của bạn</span></div>
+<section class="card tabPicker" id="tabPicker" hidden>
+<div><h2>Nhóm đang mở trong Chrome của Vũ Đạt</h2>
+<p>Đăng nhập Facebook, mở trang chính của một nhóm rồi quay lại đây. Kiểm tra tên nhóm, bài và ảnh trước khi bấm <b>Điền nháp</b>.</p></div>
+<div class="row"><select id="tabTarget" aria-label="Nhóm để điền nháp"></select><button class="link" id="reloadTabs"><i data-i="redo"></i>Tìm lại</button></div>
+<small id="targetURL"></small>
+</section>
+<div class="columns">
+<div class="column">
+<section class="card editor">
+<div class="row title"><h2>Sản phẩm của xưởng</h2><button class="link" id="ai"><i data-i="stars"></i>AI trên máy</button></div>
+<div id="products"></div>
+<div class="request"><i data-i="stars"></i><input type="text" id="command" maxlength="180" placeholder="Ví dụ: Viết bài ngắn về cửa 430" aria-label="Chọn mẫu bằng câu lệnh"><button id="write">Soạn nhanh<i data-i="arrow"></i></button></div>
+<div class="row line"><h2>Nội dung</h2><div id="tones"><button data-tone="trade" class="chosen">Thợ thi công</button><button data-tone="owner">Chủ kho</button><button data-tone="short">Ngắn gọn</button></div></div>
+<div class="textwrap"><textarea id="body" aria-label="Nội dung bài đăng" maxlength="5000" spellcheck="false"></textarea>
+<div class="row under"><button class="link" id="reset"><i data-i="redo"></i>Lấy lại mẫu</button><span id="length"></span></div></div>
+<div id="drop">
+<div class="row"><label class="check"><input type="checkbox" id="brand" checked><b>Tự gắn logo Vũ Đạt</b></label>
+<label class="upload"><i data-i="image"></i>Thêm ảnh<input type="file" multiple id="files" accept="image/png,image/jpeg,image/webp"></label></div>
+<div id="photoHint">Kéo ảnh vào đây hoặc dán bằng Ctrl + V · Tối đa 4 ảnh</div>
+<div id="brandPanel" hidden>
+<div class="row"><div id="extras"></div><button class="link" id="export"><i data-i="save"></i>Lưu bản sao</button></div>
+<div id="brandOpts"><label>Vị trí<select id="place"><option value="smart">Tự chọn</option><option value="center">Ở giữa</option><option value="br">Dưới phải</option><option value="bl">Dưới trái</option><option value="tl">Trên trái</option><option value="tr">Trên phải</option></select></label>
+<label>Độ rộng <output id="sizeLabel">38%</output><input id="size" type="range" min="18" max="65" value="38"></label>
+<label>Độ đậm <output id="opacityLabel">68%</output><input id="opacity" type="range" min="25" max="100" value="68"></label></div>
+</div></div>
+<div class="photos"><label class="check"><input type="checkbox" id="photo" checked><span id="photoLabel">Dùng ảnh xưởng</span></label></div>
+</section>
+<section class="card picker">
+<div class="row"><h2>Nhóm nhận bài <span id="counter"></span></h2><button id="addHere" class="link"><i data-i="plus"></i>Thêm nhóm</button></div>
+<div id="picks"></div>
+</section>
+</div>
+<div class="column side">
+<section class="card preview">
+<div class="row"><h2>Xem trước</h2><button id="copy" class="link"><i data-i="copy"></i>Sao chép</button></div>
+<div class="post">
+<div class="previewUser"><span class="avatar"><i data-i="person"></i></span><div><b id="dest">Nhóm Facebook</b><small>Trang cá nhân của bạn</small></div><i data-i="group"></i></div>
+<div id="sample"></div><div id="visuals"></div>
+</div>
+<div class="row contact"><label for="contact">Zalo của xưởng</label><input type="tel" id="contact" maxlength="35" aria-label="Số Zalo của xưởng"></div>
+</section>
+</div>
+</div>
+</section>
+<section class="page" id="groups" hidden>
+<div class="heading"><h1>Hội nhóm</h1><button id="addGroup" class="primary"><i data-i="plus"></i>Thêm nhóm</button></div>
+<div class="card list"><div class="row title"><h2>Nhóm đã lưu</h2><button data-goto="compose" class="link">Quay lại soạn bài<i data-i="arrow"></i></button></div>
+<p>Chỉ thêm nhóm bạn đã tham gia và được phép đăng bán. Bạn có thể dán nhiều đường dẫn cùng lúc.</p><div id="allGroups"></div></div>
+</section>
+<section class="page" id="inbox" hidden>
+  <div class="heading"><h1>Tự đăng từ thư mục ảnh</h1><span id="ibStatus" class="badge"></span></div>
+  <div class="ibGrid">
+    <div class="column">
+      <section class="card">
+        <div class="row"><h2>Thư mục chờ đăng</h2><button class="link" id="ibOpen"><i data-i="folder"></i>Mở thư mục</button></div>
+        <div class="row ibPath"><input class="slotField" id="ibPath" aria-label="Đường dẫn thư mục" spellcheck="false"><button id="ibChoose" class="secondary">Chọn thư mục</button></div>
+        <p>Mỗi giờ đã đặt, lấy một ảnh mới theo thứ tự thêm vào. Chỉ để ảnh được phép đăng ở đây. JPG, PNG hoặc WebP, tối đa 24 MB.</p>
+        <div class="ibOpts">
+          <label>Sản phẩm<select id="ibTopic"></select></label>
+          <label>Zalo của xưởng<input type="tel" maxlength="22" class="slotField" id="ibContact"></label>
+        </div>
+        <small id="ibHelp"></small>
+      </section>
+      <section class="card">
+        <div class="row"><h2>Nhóm nhận bài</h2><button class="link" data-goto="groups"><i data-i="plus"></i>Quản lý nhóm</button></div>
+        <div id="ibGroups"></div>
+        <div class="row ibWhen"><h2>Lịch hằng tuần</h2><button class="link" data-goto="plans"><i data-i="calendar"></i>Chỉnh lịch</button></div>
+        <div id="ibCalendar"></div>
+        <label class="check"><input id="ibAwake" type="checkbox">Giữ máy thức khi đang cắm điện</label>
+        <div class="row ibAction"><span id="ibTotal"></span><button id="ibToggle" class="primary">Bật tự đăng</button></div>
+        <p id="ibLast"></p>
+      </section>
+    </div>
+    <aside class="card ibPreview">
+      <div class="row"><h2>Bài tiếp theo</h2><button class="secondary" id="ibPreview"><i data-i="play"></i>Xem thử</button></div>
+      <div id="ibExample" aria-live="polite"></div>
+      <div id="ibHint" class="hint">Xem thử chỉ xử lý ảnh trên máy. Khi bật tự đăng, trợ lý sẽ gửi bài đến các nhóm đã chọn mà không hỏi lại.</div>
+      <button class="link" data-goto="plans">Chạy nền khi đi vắng<i data-i="arrow"></i></button>
+    </aside>
+  </div>
+</section>
+<section class="page" id="plans" hidden>
+<div class="heading"><h1>Lịch đăng</h1><div class="actions"><button class="secondary" id="moveData">Chuyển máy</button><button class="primary" data-goto="compose">Soạn bài mới<i data-i="arrow"></i></button></div></div>
+<div class="scheduleGrid">
+<section class="card">
+<div class="row"><h2>Khung giờ hằng tuần</h2><small class="local">Giờ Việt Nam · UTC+7</small></div>
+<div id="weekDays"></div>
+<label class="slotLabel" for="dailyTimes">Giờ trong ngày, cách nhau bằng dấu phẩy</label>
+<div class="row"><input id="dailyTimes" class="slotField" type="text" placeholder="08:00, 13:30, 18:00" maxlength="255"><button class="primary" id="storeTimes">Lưu giờ</button></div>
+<p id="nextAvailable"></p>
+</section>
+<section class="card">
+<div class="row"><h2>Chạy khi đi vắng</h2><b id="planStatus" class="badge"></b></div>
+<p id="hostNote"></p>
+<div class="row"><button class="secondary" id="pauseJobs">Tạm dừng lịch</button><button class="primary" id="trayMode" hidden>Chạy nền<i data-i="arrow"></i></button></div>
+<div id="power" class="hint" hidden></div>
+</section></div>
+<div class="card list"><div class="row"><h2>Bài đã hẹn</h2><button id="testPlan" class="link"><i data-i="play"></i>Hẹn thử sau 10 giây</button></div>
+<p>Bài hẹn riêng được ưu tiên. Khi bật tự đăng từ thư mục, mỗi khung giờ trống sẽ lấy một ảnh mới.</p>
+<button data-goto="inbox" class="link" id="ibPlan"><i data-i="folder"></i>Thư mục ảnh</button><div id="jobs"></div></div>
+</section>
+<section class="page" id="history" hidden>
+<div class="heading"><h1>Lịch sử đăng bài</h1><button class="secondary" data-goto="compose">Quay lại soạn bài<i data-i="arrow"></i></button></div>
+<div class="card list"><div class="row title"><h2>Hoạt động gần đây</h2><label class="check"><input type="checkbox" id="hideDemo">Ẩn lượt thử</label></div>
+<div id="logs"></div></div></section></main>
+<footer><div class="wrap foot">
+<div id="summary"><i data-i="group"></i><span id="chosenCount">Chưa chọn nhóm</span></div>
+<div class="actions"><button id="demo" title="Thử trên nhóm mô phỏng, không gửi lên Facebook" class="plain"><i data-i="play"></i>Thử trên máy</button><button id="draft" class="secondary">Điền thử 1 nhóm</button><button id="schedule" class="secondary"><i data-i="calendar"></i>Hẹn giờ</button><button id="review" class="primary">Duyệt và đăng<i data-i="arrow"></i></button></div>
+<button id="stop" class="stop" hidden>Dừng chạy</button></div></footer>
+<dialog id="groupModal"><div class="row title"><h2>Thêm hội nhóm</h2><button data-close aria-label="Đóng">×</button></div>
+<p>Dán mỗi đường dẫn một dòng. Muốn đặt tên dễ nhớ, viết tên nhóm và dấu | trước đường dẫn.</p>
+<textarea id="links" spellcheck="false" aria-label="Đường dẫn nhóm" placeholder="Thợ miền Nam | https://www.facebook.com/groups/tennhom/&#10;https://www.facebook.com/groups/123456789/"></textarea>
+<p class="hint">Bạn có thể dán lại đường dẫn cũ kèm tên mới để đổi tên nhóm.</p>
+<div class="actions"><button data-close class="secondary">Hủy</button><button class="primary" id="saveGroup">Lưu nhóm</button></div></dialog>
+<dialog id="confirmModal"><div class="row title"><h2>Duyệt lượt đăng</h2><button data-close aria-label="Đóng">×</button></div>
+<div id="timeBox" class="hint" hidden><label class="check" id="autoTimeLine" hidden><input type="checkbox" id="autoTime">Dùng khung giờ trống tiếp theo</label><label for="at">Giờ tự đăng tại Việt Nam (UTC+7)</label><input type="datetime-local" id="at" required><div id="whenNote">Đến giờ, trợ lý sẽ tự bấm Đăng. Hãy giữ máy thức và không chuyển tài khoản.</div><label class="check consent"><input id="awake" type="checkbox">Giữ máy thức khi cắm sạc cho đến khi chạy xong</label></div>
+<p id="recap"></p><div id="approved"></div><div id="approvedText"></div><div id="approvedPhotos"></div>
+<p>Kiểm tra đúng nick trong tab Facebook của cửa sổ này. Trợ lý sẽ bấm Đăng lần lượt cho các nhóm đã chọn. Facebook có thể giới hạn tài khoản khi phát hiện hoạt động tự động hoặc bài lặp.</p>
+<label class="check consent"><input type="checkbox" id="consent">Tôi đã kiểm tra tài khoản, nội dung và quyền đăng bán tại các nhóm trên.</label>
+<div class="actions"><button data-close class="secondary">Hủy</button><button class="primary" id="send" disabled>Đăng bài</button></div></dialog>
+<dialog id="aiModal"><div class="row title"><h2>AI viết lại trên máy</h2><button data-close aria-label="Đóng">×</button></div>
+<p>Soạn nhanh dùng mẫu và nhận diện từ khóa ngay trên máy. Muốn viết tự do hơn, bạn có thể dùng mô hình đã tải trong Ollama. Chỉ nội dung bài được gửi đến Ollama trên máy này.</p>
+<div id="modelStatus" class="hint"></div><select id="models" aria-label="Mô hình trên máy" hidden></select>
+<div class="actions"><button data-close class="secondary">Đóng</button><button id="aiRun" class="primary" disabled>Viết lại</button></div></dialog>
+<dialog id="resolveModal"><div class="row title"><h2>Kiểm tra lại bài</h2><button data-close aria-label="Đóng">×</button></div>
+<p id="verifyNote"></p><p>Chỉ xác nhận khi bạn đã tự kiểm tra cả bài đã đăng lẫn bài đang chờ quản trị viên duyệt trong nhóm này.</p>
+<select id="resolution" aria-label="Kết quả sau khi kiểm tra"><option value="posted">Bài đã đăng</option><option value="pending">Bài đang chờ duyệt</option><option value="cleared">Không có bài đã đăng hoặc chờ duyệt</option></select>
+<div class="actions"><button data-close class="secondary">Hủy</button><button id="resolve" class="primary">Lưu kết quả</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button id="dismiss" aria-label="Đóng">×</button></div>
+<dialog id="largePhoto"><div class="row title"><h2>Ảnh sẽ đăng</h2><button data-close aria-label="Đóng">×</button></div><img alt="Ảnh sản phẩm sẽ đăng"></dialog>
+<dialog id="moveModal"><div class="row title"><h2>Chuyển máy</h2><button data-close aria-label="Đóng">×</button></div>
+<p>Tệp có khung giờ, nhóm, lịch sử, bản nháp và bài chờ kèm ảnh. Với chế độ Thư mục ảnh, chép riêng ảnh gốc, chọn lại thư mục và bật tự đăng sau khi đăng nhập Facebook trên máy mới.</p>
+<label for="moveKey">Mật khẩu bảo vệ tệp</label><input class="slotField" id="moveKey" type="password" minlength="8" maxlength="256" placeholder="Dùng ít nhất 8 ký tự, khác mật khẩu Facebook" autocomplete="new-password">
+<div class="moveSection"><b>Trên máy cũ</b><p>Lưu tệp .vudat vào Downloads và tạm dừng lịch ở máy này.</p><button class="secondary" id="exportData">Xuất và tạm dừng lịch</button></div>
+<div class="moveSection"><b>Trên máy mới</b><p>Chọn tệp của bạn, nhập mật khẩu ở trên. Kiểm tra bài chờ và đăng nhập trước khi bật lịch.</p>
+<input type="file" id="moveFile" accept=".vudat"><button class="primary" id="importData">Nhập tệp chuyển máy</button></div>
+<p class="hint" id="moveInfo" hidden></p></dialog>
+<dialog id="jobModal"><div class="row title"><h2>Xem bài đã duyệt</h2><button data-close aria-label="Đóng">×</button></div><p id="jobLine"></p><div id="jobText"></div><div id="jobPhotos"></div></dialog>
+</body></html>
