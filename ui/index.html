@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="inbox.css">
 <script src="catalog.js" defer></script><script src="branding.js" defer></script><script src="slots.js" defer></script><script src="ui.js" defer></script><script src="planning.js" defer></script>
-<script src="inbox.js" defer></script>
+<script src="inbox.js" defer></script><script src="settings.js" defer></script>
 </head>
 <body>
 <input id="inboxRenderer" hidden type="file" accept="image/jpeg,image/png,image/webp">
@@ -79,6 +79,14 @@
           <label>Zalo của xưởng<input type="tel" maxlength="22" class="slotField" id="ibContact"></label>
         </div>
         <small id="ibHelp"></small>
+        <details class="advanced"><summary>Nội dung theo nhóm</summary><p>Chọn giọng văn bên dưới từng nhóm. Giữ nguyên mẫu xưởng nếu chưa cài Ollama.</p>
+        <label class="check"><input type="checkbox" id="ibAI">Viết lại bằng Ollama trên máy</label>
+        <input class="slotField" id="ibModel" placeholder="Tên mô hình đã cài, ví dụ qwen3:1.7b">
+        <label class="slotLabel" for="ibFacts">Thông tin đã xác nhận, thêm vào cuối bài</label>
+        <textarea id="ibFacts" rows="2" maxlength="360" placeholder="Ví dụ, giờ nhận tư vấn tại xưởng"></textarea>
+        <label class="slotLabel" for="ibProducts">Thêm sản phẩm theo tiền tố tên file, mỗi dòng một mẫu</label>
+        <textarea id="ibProducts" rows="3" maxlength="15000" placeholder="quatlanh | Quạt lạnh | Gửi xưởng thông số quạt để đối chiếu."></textarea>
+        <small>Ảnh quatlanh-01.jpg dùng mẫu trên. Mã chỉ gồm chữ không dấu và số.</small></details>
       </section>
       <section class="card">
         <div class="row"><h2>Nhóm nhận bài</h2><button class="link" data-goto="groups"><i data-i="plus"></i>Quản lý nhóm</button></div>
@@ -100,6 +108,24 @@
 </section>
 <section class="page" id="plans" hidden>
 <div class="heading"><h1>Lịch đăng</h1><div class="actions"><button class="secondary" id="moveData">Chuyển máy</button><button class="primary" data-goto="compose">Soạn bài mới<i data-i="arrow"></i></button></div></div>
+<section class="card guardCard">
+  <div class="row"><h2>Kiểm tra người đăng</h2><b id="profileLabel" class="badge"></b></div>
+  <p>Dán liên kết trang cá nhân hoặc ID Facebook. Trợ lý chỉ gửi nếu liên kết người đăng trong khung soạn khớp với tài khoản đã lưu.</p>
+  <div class="row"><input class="slotField" id="profileKey" aria-label="Trang Facebook cá nhân" placeholder="https://www.facebook.com/ten.cua.ban"><button class="secondary" id="saveProfile">Lưu tài khoản</button></div>
+  <details class="advanced"><summary>Chạy nền, sao lưu và thông báo Telegram</summary>
+    <label class="check"><input id="autoStart" type="checkbox">Mở trợ lý khi đăng nhập Windows trên máy này</label>
+    <label class="check"><input id="autoBackup" type="checkbox">Tạo bản sao .vudat mỗi ngày trong Downloads/VuDat-Backups</label>
+    <input class="slotField" id="backupKey" type="password" autocomplete="off" placeholder="Mật khẩu khôi phục, tối thiểu 8 ký tự">
+    <label class="check"><input id="telegram" type="checkbox">Báo kết quả và nhận lệnh qua Telegram riêng</label>
+    <div class="row"><input class="slotField" id="botToken" type="password" autocomplete="off" placeholder="Token bot riêng"><input class="slotField" id="chatId" placeholder="ID cá nhân Telegram"></div>
+    <p>Chỉ tài khoản đã khai báo được dùng /status, /pause và /resume trong chat riêng. /resume chỉ hoạt động sau khi chính bạn tạm dừng từ Telegram. Giữ trống mật khẩu và token để dùng lại giá trị đã lưu trên máy.</p>
+    <button class="secondary" id="saveOptions">Lưu tùy chọn</button><p id="serviceNote"></p>
+  </details>
+</section>
+<section class="card guardCard" id="partial" hidden>
+  <h2>Lượt đăng cần kiểm tra</h2><p id="partialName"></p><div id="partialList"></div>
+  <div class="row"><button id="abandon" class="secondary">Bỏ phần còn lại</button><button id="retry" class="primary">Gửi nhóm còn thiếu</button></div>
+</section>
 <div class="scheduleGrid">
 <section class="card">
 <div class="row"><h2>Khung giờ hằng tuần</h2><small class="local">Giờ Việt Nam · UTC+7</small></div>

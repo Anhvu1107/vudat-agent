@@ -1,4 +1,21 @@
-# Trợ lý đăng bài Vũ Đạt 4.0
+# Trợ lý đăng bài Vũ Đạt 5.0
+
+## Thiết lập khi nâng cấp
+
+- Giải nén bộ 5.0 vào thư mục mới, đóng bản cũ rồi chạy **VuDat-Lich.exe**. Dùng cùng người dùng Windows sẽ giữ hồ sơ ở %LOCALAPPDATA%\\VuDatAgent. Kiểm tra đường dẫn ảnh cũ trước khi xóa hoặc di chuyển thư mục. Bản 5.0 sẽ tạm dừng lịch thật cũ nếu chưa lưu danh tính.
+- Mở Facebook trong trình duyệt của trợ lý. Vào **Lịch đăng → Kiểm tra người đăng**, dán đường dẫn trang cá nhân hoặc ID chính xác rồi lưu. Sau khi mở khung soạn và ngay trước khi gửi, trợ lý đối chiếu đường dẫn người đăng với giá trị đã lưu. Tên hiển thị không đủ để xác nhận. Nếu Facebook ẩn liên kết hoặc dùng ID khác tên đường dẫn, trợ lý dừng để bạn kiểm tra. Chế độ thử nháp không bấm Đăng.
+- **Lượt đăng cần kiểm tra** hiện ở Lịch đăng nếu bài gửi theo lịch bị ngắt. Xem từng nhóm và kiểm tra kết quả chưa rõ ở Lịch sử. **Gửi nhóm còn thiếu** gửi ngay bản đã lưu tới các nhóm chưa gửi hoặc được bạn xác minh là chưa gửi. Không tự thử lại nhóm đã đăng hoặc chờ duyệt. **Bỏ phần còn lại** kết thúc lượt dở. Bật lại lịch khi đã xử lý xong. Nếu tự đăng từ thư mục bị tắt do lỗi, kiểm tra rồi bật lại riêng.
+- Trước khi chạy không giám sát, thử điền nháp và kiểm tra tài khoản, nội dung, ảnh, quyền đăng trong nhóm. Bộ kiểm thử dùng nhóm mô phỏng. Bố cục thật khác mẫu có thể khiến trợ lý dừng.
+
+## Tùy chọn trên máy này
+
+Mở **Lịch đăng → Chạy nền, sao lưu và thông báo Telegram**. Các lựa chọn đều tắt mặc định. Bạn có thể thay đổi rồi bấm **Lưu tùy chọn**.
+
+- **Mở khi đăng nhập Windows** tạo lối tắt VuDatAgent.lnk trong Startup của người dùng hiện tại. Khi di chuyển thư mục, lưu lại để cập nhật đường dẫn. Bỏ chọn và lưu để gỡ. Máy vẫn cần được đăng nhập.
+- **Sao lưu** đặt mật khẩu từ 8 ký tự và cất riêng. Mỗi ngày khi phần mềm chạy và không có lượt dở, tạo tệp chuyển máy đã mã hóa trong Downloads/VuDat-Backups. Dùng mục Chuyển máy để khôi phục. Không có ảnh gốc, ảnh nháp chưa hẹn trong trình duyệt, phiên Facebook hay khóa Telegram. Sao lưu không làm tạm dừng lịch và không tự xóa bản cũ.
+- **Telegram** dùng một bot riêng tạo qua @BotFather. Mở chat riêng với bot, bấm Start rồi nhập token và ID số của chính bạn trong ứng dụng. Không gửi token cho người khác. Token và mật khẩu bản sao chỉ lưu trên máy với Windows DPAPI. Khi bật, bot gửi thống kê tóm tắt các lượt theo lịch, không kèm ảnh và nội dung bài. Bot nhận /status, /pause và /resume từ đúng tài khoản trong chat riêng. Lệnh cũ hơn 60 giây bị bỏ qua. /resume chỉ bật lại sau /pause của bot, không vượt trạng thái tạm dừng do lỗi. Không dùng chung bot với dịch vụ khác.
+- **Thư mục ảnh → Nội dung theo nhóm** cho phép dùng giọng thợ thi công, chủ kho hoặc ngắn gọn. Thêm thông tin chung áp dụng cho mọi bài và các mẫu riêng theo dạng mã | tên hàng | nội dung. Ví dụ dùng mã quatlanh cho file quatlanh-01.jpg. Trong Xem thử, chuyển nhóm để đọc từng bản.
+- Nếu đã cài Ollama và mô hình cục bộ, bạn có thể chọn viết lại tự động. Thông số và số liên hệ được đối chiếu sau khi viết. Mô hình có thể thay đổi câu chữ và ý nghĩa giữa các lượt. Hãy thử kỹ trước khi bật. Dùng mẫu mặc định nếu cần câu chữ ổn định.
 
 ## Chỉ cần bỏ ảnh vào một thư mục
 
@@ -16,13 +33,14 @@
 | Cua-304.jpg, Cửa inox 304-02.png | Cửa kho lạnh inox 304 |
 | Cua-430.jpg | Cửa kho lạnh inox 430 |
 | Cua-kho-lanh.jpg | Cửa kho lạnh, không tự đoán mác inox |
-| Panel-01.jpg | Panel EPS của xưởng |
+| Panel-01.jpg | Panel chưa rõ vật liệu, không ghi EPS |
+| Panel-EPS-01.jpg | Panel EPS của xưởng |
 | Nep-U.jpg, Thanh-la.png | Nẹp U, V và thanh la |
 | Ban-le.jpg, Phu-kien-cua.webp | Phụ kiện cửa kho lạnh |
 
 Mặc định, tool ưu tiên tên file. Ảnh khớp mẫu xưởng được đối chiếu bằng mã nhận dạng. Nếu tên ghi cả 304 và 430 hoặc trái với mẫu đã biết, ảnh đó bị bỏ qua. Tên ảnh mới do bạn đặt là nguồn thông tin chính, hãy kiểm tra đúng mác inox. Chế độ sản phẩm cố định áp dụng cho cả thư mục.
 
-Nếu tên không chỉ rõ sản phẩm và không khớp mẫu, AI trên máy sẽ thử phân loại. Kết quả có thể sai. Ảnh chưa rõ mặt hàng có thể được dùng cho bài chung về vật tư kho lạnh. Trợ lý bỏ qua một số ảnh có vẻ là giấy tờ, người hoặc vật ngoài ngành. Không dùng bước này để sàng lọc ảnh riêng tư. Câu chữ được phối từ các mẫu tiếng Việt của xưởng theo loại hàng, có số liên hệ và lời mời báo giá. Chế độ này không gọi API trả phí hay Ollama.
+Nếu tên không chỉ rõ sản phẩm và không khớp mẫu, AI trên máy sẽ thử phân loại. Kết quả có thể sai. Ảnh chưa đủ độ tin cậy và file ghi PU hoặc PIR được bỏ qua. Đặt tên chính xác để trợ lý nhận diện. Trợ lý bỏ qua một số ảnh có vẻ là giấy tờ, người hoặc vật ngoài ngành. Không dùng bước này để sàng lọc ảnh riêng tư. Câu chữ được phối từ các mẫu tiếng Việt của xưởng theo loại hàng, có số liên hệ và lời mời báo giá. Mặc định không gọi API trả phí. Chỉ dùng Ollama khi tự bật.
 
 ### Chọn ảnh và xử lý sự cố
 
@@ -73,7 +91,7 @@ Kéo thả ảnh vào trang **Soạn bài**, dán bằng Ctrl + V hoặc bấm *
 2. Thử trước bằng **Hẹn thử sau 10 giây** rồi bấm **Chạy nền**. Lượt thử chỉ dùng nhóm mô phỏng. Nhấp đúp biểu tượng Vũ Đạt gần đồng hồ Windows để xem kết quả. Nếu đang xử lý một lượt, hãy mở lại sau khi lượt đó kết thúc.
 3. Với bài thật, đăng nhập đúng nick, kiểm tra nhóm cho phép bán hàng. Trong **Soạn bài**, chọn nhóm, bấm **Hẹn giờ**. Mỗi bài được xếp vào giờ trống kế tiếp. Bạn có thể bỏ chọn ô đó rồi chọn ngày giờ riêng. Kiểm tra nội dung, ảnh, nhóm, giờ rồi duyệt từng bài trước khi đi. Khi hết bài, trợ lý không tự đăng lại. Thay đổi khung giờ chỉ ảnh hưởng đến bài mới.
 4. Trong **Lịch đăng**, bấm **Chạy nền** để đóng các tab của trợ lý và chuyển sang chạy ẩn. Trợ lý sẽ tự bấm Đăng cho các bài bạn đã hẹn. Không tắt máy, gập nắp laptop hoặc đăng xuất Windows. Có thể chọn **Giữ máy thức khi cắm sạc** khi hẹn bài. Đóng tab trợ lý bằng dấu × khi đang ở chế độ có cửa sổ sẽ thoát ứng dụng. Nếu Windows khởi động lại, cần đăng nhập và mở lại VuDat-Lich.exe.
-5. Nút **Tạm dừng lịch** giữ lại các bài chờ. **Hủy lịch** bỏ một lượt chưa chạy. Muốn đổi bài, hủy và tạo lịch mới. Bài đã gửi không thể thu hồi bằng nút dừng. Nếu mở lại sau giờ hẹn hoặc trễ quá 2 phút, trợ lý bỏ qua thay vì đăng bù. Khi gặp lỗi trong lượt đăng thật, trợ lý dừng các lịch đăng thật còn chờ để bạn kiểm tra và hẹn lại.
+5. Nút **Tạm dừng lịch** giữ lại các bài chờ. **Hủy lịch** bỏ một lượt chưa chạy. Muốn đổi bài, hủy và tạo lịch mới. Bài đã gửi không thể thu hồi bằng nút dừng. Nếu mở lại sau giờ hẹn hoặc trễ quá 2 phút, trợ lý bỏ qua thay vì đăng bù. Khi gặp lỗi trong lượt đăng thật, trợ lý tạm dừng và giữ các lịch còn chờ để bạn kiểm tra.
 
 ## Chuyển máy
 

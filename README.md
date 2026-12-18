@@ -1,16 +1,16 @@
-# Vũ Đạt Agent
+# Vũ Đạt Agent 5.0
 
 Trợ lý đăng bài cho xưởng Vũ Đạt trên Windows x64. Ứng dụng có thể lấy ảnh từ thư mục theo lịch, gắn logo, soạn nội dung từ mẫu và đăng vào các nhóm đã chọn. Máy chạy cần có Chrome hoặc Edge và duy trì đăng nhập.
 
 ## Dùng trên máy Windows
 
-1. Tải **VuDat-Agent-4.0-Windows.zip** trong [Releases](../../releases/tag/v4.0.0) và giải nén toàn bộ. Bản ZIP trong mục Releases có sẵn Node.js, thư viện, mô hình nhận diện ảnh và các tệp chạy.
+1. Tải **VuDat-Agent-5.0-Windows.zip** trong [Releases](https://github.com/Anhvu1107/vudat-agent/releases/tag/v5.0.0) và giải nén toàn bộ. Bản ZIP trong mục Releases có sẵn Node.js, thư viện, mô hình nhận diện ảnh và các tệp chạy.
 2. Mở **VuDat-Lich.exe**. Trong **Thư mục ảnh**, dùng **Xem thử** để kiểm tra nội dung và logo trên máy.
 3. **VuDat-DienNhap.exe** dùng để thử điền nháp một nhóm thật. Ảnh và nội dung có thể được chuyển lên Facebook khi điền nháp. Tool dừng trước khi bấm Đăng.
 
 Xem [hướng dẫn sử dụng và chuyển máy](Huong-dan.md) cùng [đánh giá kỹ thuật bản 4.0](docs/Danh-gia-VuDat-Agent-4.0.md).
 
-**Giới hạn đã biết của bản 4.0** — Luồng đăng đã thử trên nhóm mô phỏng. Trước khi chạy không giám sát, cần xử lý nguy cơ gửi kèm ảnh nháp cũ, kiểm tra danh tính người đăng và sửa cách phân biệt panel EPS với PU hoặc PIR. Hiện nên dùng chế độ xem thử hoặc điền nháp có người kiểm tra.
+**Bản 5.0** kiểm tra danh tính, ngăn ảnh nháp cũ, phân biệt panel chưa rõ vật liệu, lưu tiến độ từng nhóm và hỗ trợ thêm giọng văn, sản phẩm, Ollama, sao lưu, Telegram và khởi động cùng Windows. Những tính năng kết nối và khởi động đều cần tự bật. Lưu nick trong **Lịch đăng** trước khi chạy thật. Kết quả kiểm thử dựa trên mô phỏng. Facebook có thể đổi giao diện. Thử nháp trước khi vận hành.
 
 ## Làm việc với mã nguồn
 

@@ -1,6 +1,6 @@
 {
   "name": "vudat-agent",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
   "scripts": {"start":"node app.cjs","test":"node --test test/*.test.cjs"},
   "dependencies": {

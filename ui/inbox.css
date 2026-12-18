@@ -1,31 +1,237 @@
-.ibGrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
-#inbox .row{gap:12px}
-#inbox .secondary,#inbox .primary,#inbox .stop{padding:10px 16px;font-size:14px}
-#inbox .ibPath{margin-top:15px}
-#inbox .slotField,#ibTopic{padding:10px 12px;font-size:14px;background:#fff;color:#17243b}
-#inbox :disabled:not(button){background:#f5f7fb}
-#inbox p,#ibHelp,#ibExample small,#ibTotal{color:#596a80;font-size:13px;display:block;line-height:1.55;overflow-wrap:anywhere}
-#ibHelp{margin-top:11px}
-.ibOpts{display:grid;grid-template-columns:1.45fr 1fr;gap:15px}
-.ibOpts label{font-size:14px;font-weight:600;min-width:0}
-.ibOpts input,.ibOpts select{display:block;width:100%;margin-top:6px;font-weight:400}
-#ibGroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px;max-height:170px;overflow:auto}
-#ibGroups p{margin:0;grid-column:1/-1}
-#ibGroups label{margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:9px;overflow-wrap:anywhere}
-#ibGroups label:has(:checked){border-color:#84aaf0;background:#f2f7ff}
-#ibGroups small{display:block;font-size:12px;color:#61728a}
-#ibGroups input{flex-shrink:0}
-.ibWhen,.ibAction{border-top:1px solid var(--line);margin-top:17px;padding-top:15px}
-#ibCalendar{margin:10px 0 13px;font-size:14px;color:#37577f;font-weight:600}
-#ibLast{margin-bottom:0}
-.ibPreview .hint{margin:16px 0 12px;line-height:1.55}
-#ibExample{margin-top:15px}
-.ibPhotoName{font-weight:600;color:#1957b0}
-.ibText{white-space:pre-wrap;margin:14px 0;font-size:14px}
-#logs details summary{color:var(--blue);font-size:14px;margin-top:6px;cursor:pointer;overflow-wrap:anywhere}
-#ibExample img{width:100%;max-height:320px;object-fit:contain;display:block;background:#f3f6fa;border-radius:10px}
-.ibEmpty{border:1px dashed #b5c8e1;background:#f6f9fe;border-radius:12px;padding:68px 25px 54px;text-align:center;color:#3c5981}
-.ibEmpty p{max-width:300px;margin:10px auto}
-@media(min-width:871px) and (max-width:1160px){.top{gap:18px}nav{gap:10px}nav button{font-size:13px;gap:5px}.logo{width:120px}.fb{padding:8px;font-size:13px}}
-@media(max-width:870px){.ibGrid{grid-template-columns:1fr;gap:14px}nav{overflow-x:auto}nav button{font-size:13px;gap:4px}}
-@media(max-width:600px){.ibOpts,#ibGroups{grid-template-columns:1fr}#inbox .row,#inbox .heading{flex-wrap:wrap}nav button i{display:none}}
+.guardCard {
+  margin-bottom: 18px;
+}
+.guardCard .row {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.advanced {
+  margin-top: 14px;
+}
+.advanced summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--blue);
+}
+.advanced label,
+.advanced .row,
+.advanced input.slotField,
+.advanced textarea {
+  margin-top: 12px;
+}
+.advanced > .slotField {
+  width: 100%;
+}
+.advanced textarea {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#partialList {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+#partial {
+  border-color: #de981c;
+}
+#ibGroups select {
+  width: 100%;
+  font-size: 13px;
+  margin-top: 6px;
+  padding: 5px;
+  color: #234884;
+}
+.ibGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+#inbox .row {
+  gap: 12px;
+}
+#inbox .secondary,
+#inbox .primary,
+#inbox .stop {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+#inbox .ibPath {
+  margin-top: 15px;
+}
+#inbox .slotField,
+#ibTopic {
+  padding: 10px 12px;
+  font-size: 14px;
+  background: #fff;
+  color: #17243b;
+}
+#inbox :disabled:not(button) {
+  background: #f5f7fb;
+}
+#inbox p,
+#ibHelp,
+#ibExample small,
+#ibTotal {
+  color: #596a80;
+  font-size: 13px;
+  display: block;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#ibHelp {
+  margin-top: 11px;
+}
+.ibOpts {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 15px;
+}
+.ibOpts label {
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.ibOpts input,
+.ibOpts select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 400;
+}
+#ibGroups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 13px;
+  max-height: 170px;
+  overflow: auto;
+}
+#ibGroups p {
+  margin: 0;
+  grid-column: 1/-1;
+}
+#ibGroups label {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+#ibGroups label:has(:checked) {
+  border-color: #84aaf0;
+  background: #f2f7ff;
+}
+#ibGroups small {
+  display: block;
+  font-size: 12px;
+  color: #61728a;
+}
+#ibGroups input {
+  flex-shrink: 0;
+}
+.ibWhen,
+.ibAction {
+  border-top: 1px solid var(--line);
+  margin-top: 17px;
+  padding-top: 15px;
+}
+#ibCalendar {
+  margin: 10px 0 13px;
+  font-size: 14px;
+  color: #37577f;
+  font-weight: 600;
+}
+#ibLast {
+  margin-bottom: 0;
+}
+.ibPreview .hint {
+  margin: 16px 0 12px;
+  line-height: 1.55;
+}
+#ibExample {
+  margin-top: 15px;
+}
+.ibPhotoName {
+  font-weight: 600;
+  color: #1957b0;
+}
+.ibText {
+  white-space: pre-wrap;
+  margin: 14px 0;
+  font-size: 14px;
+}
+#logs details summary {
+  color: var(--blue);
+  font-size: 14px;
+  margin-top: 6px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#ibExample img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  display: block;
+  background: #f3f6fa;
+  border-radius: 10px;
+}
+.ibEmpty {
+  border: 1px dashed #b5c8e1;
+  background: #f6f9fe;
+  border-radius: 12px;
+  padding: 68px 25px 54px;
+  text-align: center;
+  color: #3c5981;
+}
+.ibEmpty p {
+  max-width: 300px;
+  margin: 10px auto;
+}
+@media (min-width: 871px) and (max-width: 1160px) {
+  .top {
+    gap: 18px;
+  }
+  nav {
+    gap: 10px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .logo {
+    width: 120px;
+  }
+  .fb {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 870px) {
+  .ibGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  nav {
+    overflow-x: auto;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@media (max-width: 600px) {
+  .ibOpts,
+  #ibGroups {
+    grid-template-columns: 1fr;
+  }
+  #inbox .row,
+  #inbox .heading {
+    flex-wrap: wrap;
+  }
+  nav button i {
+    display: none;
+  }
+}
