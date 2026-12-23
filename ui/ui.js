@@ -54,12 +54,74 @@ function button(text, action, cls = 'link') {
   b.onclick = action;
   return b;
 }
+// The managed browser dismisses native confirm() calls when no handler is attached.
+// Keep approval in the panel, with Cancel focused and Escape treated as cancellation.
+function askUser(title, details, action, id = 'approveAction') {
+  const modal = el('dialog');
+  const actions = el('div', '', 'actions');
+  const cancel = button('Hủy', () => modal.close('cancel'), 'secondary');
+  const approve = button(action, () => modal.close('approve'), 'primary');
+  approve.id = id;
+  actions.append(cancel, approve);
+  modal.append(el('h2', title), el('div', details, 'ibText'), actions);
+  document.body.append(modal);
+  return new Promise(resolve => {
+    modal.onclose = () => {
+      if (modal.contains($('#toast'))) document.body.append($('#toast'));
+      modal.remove();
+      resolve(modal.returnValue === 'approve');
+    };
+    modal.showModal();
+    cancel.focus();
+  });
+}
 function photo(src, alt, cls = '') {
   const img = el('img', '', cls);
   img.src = src;
   img.alt = alt;
   return img;
 }
+window.showGroupReview = ({ ticket, target, profile, text, image }) => {
+  const modal = el('dialog');
+  modal.id = 'reviewGroup';
+  const actions = el('div', '', 'actions');
+  const cancel = button('Hủy', () => modal.close(), 'secondary');
+  const approve = button('Cho tool đăng vào nhóm', event => {
+    if (event.isTrusted && !approve.disabled) modal.close('approve');
+  }, 'primary');
+  const agree = el('input');
+  agree.type = 'checkbox';
+  approve.disabled = true;
+  agree.onchange = () => { approve.disabled = !agree.checked; };
+  const label = el('label', '', 'check consent');
+  label.append(agree, el('span', 'Tôi đã kiểm tra bài và đồng ý đăng một lần vào nhóm trên.'));
+  actions.append(cancel, approve);
+  modal.append(el('h2', 'Duyệt bài đăng nhóm'), el('p', 'Tài khoản Facebook · ' + profile),
+    el('strong', target.name), el('small', target.url), el('div', text, 'ibText'),
+    photo(image, 'Ảnh có logo từ bài cá nhân'),
+    el('p', 'Chỉ đăng vào nhóm này. Giữ nguyên bài cá nhân và lịch. Bản duyệt có hiệu lực 15 phút.'),
+    label, actions);
+  modal.onclose = async () => {
+    modal.remove();
+    if (modal.returnValue !== 'approve' || !agree.checked) {
+      await call('cancelGroupReview', { ticket });
+      return msg('Đã hủy, chưa gửi bài vào nhóm.');
+    }
+    busy(true);
+    try {
+      state = await call('approveGroupReview', { ticket, confirm: true });
+      historyList();
+      renderPlans();
+      msg(state.outcome.text, state.outcome.kind !== 'ok');
+    } finally {
+      busy(false);
+      show('history');
+    }
+  };
+  document.body.append(modal);
+  modal.showModal();
+  cancel.focus({ preventScroll: true });
+};
 function msg(text, warn = false) {
   const modal = $('dialog[open]');
   const toast = $('#toast');
@@ -96,7 +158,11 @@ function show(page) {
   }
   if (page === 'inbox') window.inboxView?.();
 }
-$$('[data-page],[data-goto]').forEach((b) => (b.onclick = () => show(b.dataset.page || b.dataset.goto)));
+$$('[data-page],[data-goto]').forEach(b => b.onclick = () => {
+  if (state.running) return;
+  $('#toast').hidden = true;
+  show(b.dataset.page || b.dataset.goto);
+});
 $$('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
 $$('dialog').forEach((d) =>
   d.addEventListener('close', () => {
@@ -130,7 +196,7 @@ function update(lazy = false) {
   $('#length').textContent = $('#body').value.length + ' ký tự';
   if (!state.running)
     $('#chosenCount').textContent =
-      (chosen.size ? chosen.size + ' nhóm đã chọn' : 'Chưa chọn nhóm') + ' · ' + pics().length + ' ảnh';
+      (chosen.size ? chosen.size + ' nơi đã chọn' : 'Chưa chọn nơi đăng') + ' · ' + pics().length + ' ảnh';
   if (lazy) {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 450);
@@ -190,42 +256,73 @@ function renderProduct() {
   $('#photoLabel').textContent = product.illustration ? 'Dùng ảnh minh họa' : 'Dùng ảnh xưởng';
   renderPhotos();
 }
-function choose(item, t, force = false) {
+// Recognize a saved generated draft without marking the user's own edits as disposable.
+function currentCopy() {
+  const value = $('#body').value, contact = $('#contact').value;
+  for (const [id, item] of Object.entries(salesLibrary.catalog)) {
+    if (id !== product.id && item.family !== product.id) continue;
+    const index = salesLibrary.drafts(id, tone).findIndex(d => editorCopy(d, product, contact) === value);
+    if (index !== -1) return { id, index };
+  }
+}
+function editorCopy(draft, item, contact) {
+  return salesLibrary.format(draft, contact, item.illustration ? item.fact : '');
+}
+async function choose(item, t, force = false, kind, index = -1) {
   const body = $('#body');
   if (!force && product === item && t === tone) return;
+  const current = currentCopy();
   if (
     body.value.trim() &&
-    body.value !== workshop.write(product, tone, $('#contact').value) &&
-    !confirm('Bạn muốn thay bài đang chỉnh sửa bằng mẫu mới?')
+    !current &&
+    !await askUser('Thay nội dung?', 'Bài đang chỉnh sửa sẽ được thay bằng mẫu mới.', 'Thay nội dung')
   )
     return;
+  if (!force && product === item && current?.index >= 0) {
+    kind = current.id;
+    index = current.index;
+  }
   if (product !== item && !sources.length) $('#photo').checked = true;
   tone = t;
   product = item;
-  body.value = workshop.write(product, tone, $('#contact').value);
+  if (index < 0) body.value = workshop.write(product, tone, $('#contact').value);
+  else {
+    const list = salesLibrary.drafts(kind, tone);
+    const draft = list[index % list.length];
+    if (kind !== product.id && kind !== current?.id) $('#photo').checked = false;
+    body.value = editorCopy(draft, item, $('#contact').value);
+    msg(draft.label + ' · ' + (index % list.length + 1) + '/' + list.length +
+      (kind !== product.id && !pics().length ? ' · Thêm ảnh đúng mặt hàng trước khi đăng.' : ''));
+  }
   renderProduct();
   update(true);
 }
 $('#write').onclick = () => {
-  const r = workshop.understand($('#command').value);
+  const request = $('#command').value;
+  const r = workshop.understand(request);
   if (r.error) return msg(r.error, true);
+  const kind = salesLibrary.specific(r.id, request);
   choose(
     workshop.products.find((p) => p.id === r.id),
     r.tone,
-    true
+    true, kind, kind === r.id ? -1 : 0
   );
 };
 $('#command').onkeydown = (e) => {
   if (e.key === 'Enter') $('#write').click();
 };
 $('#reset').onclick = () => choose(product, tone, true);
+$('#nextCopy').onclick = () => {
+  const current = currentCopy();
+  choose(product, tone, true, current?.id || product.id, (current?.index ?? -1) + 1);
+};
 $$('[data-tone]').forEach((b) => (b.onclick = () => choose(product, b.dataset.tone)));
 $('#body').oninput = () => update(true);
 $('#contact').onchange = () => {
   const body = $('#body'),
     contact = $('#contact').value.trim();
-  const base = body.value.replace(/(?:\n\n)?Liên hệ xưởng Vũ Đạt • Zalo [^\n]*$/, '').trimEnd();
-  body.value = base + (contact ? '\n\nLiên hệ xưởng Vũ Đạt • Zalo ' + contact : '');
+  const base = body.value.replace(/(?:^|\n)(?:Liên hệ xưởng Vũ Đạt • |Nhận báo giá qua )?Zalo \+?[\d .-]+$/, '').trimEnd();
+  body.value = salesLibrary.withContact(base, contact);
   update(true);
 };
 $('#photo').onchange = () => {
@@ -335,7 +432,7 @@ function destinations() {
   $('#nGroups').textContent = gs.length;
   const first = gs.find((g) => chosen.has(g.id));
   $('#dest').textContent = first
-    ? first.name + (chosen.size > 1 ? ' + ' + (chosen.size - 1) + ' nhóm' : '')
+    ? first.name + (chosen.size > 1 ? ' + ' + (chosen.size - 1) + ' nơi' : '')
     : 'Nhóm Facebook';
   function render(g, selecting) {
     const row = el('div', '', 'pick'),
@@ -368,9 +465,9 @@ function destinations() {
   $('#allGroups').replaceChildren(...gs.map((g) => render(g, false)));
   if (!gs.length) {
     $('#picks').append(
-      el('div', 'Thêm đường dẫn các nhóm cho phép bạn đăng bán. Bạn có thể thử trên máy trước.', 'empty')
+      el('div', 'Vào Nơi đăng để thêm trang cá nhân hoặc nhóm nhận bài.', 'empty')
     );
-    $('#allGroups').append(el('div', 'Chưa lưu nhóm nào.', 'empty'));
+    $('#allGroups').append(el('div', 'Chưa lưu nơi đăng nào.', 'empty'));
   }
   update();
 }
@@ -405,6 +502,13 @@ $('#reloadTabs').onclick = refreshDraftTabs;
 $('#addHere').onclick = $('#addGroup').onclick = () => {
   $('#links').value = '';
   $('#groupModal').showModal();
+};
+$('#addProfile').onclick = async () => {
+  if (!state.profile) return msg('Vào Lịch đăng để lưu tài khoản Facebook trước.', true);
+  state = await call('addProfile');
+  destinations();
+  renderPlans();
+  msg('Đã thêm trang cá nhân. Đánh dấu nơi đăng khi bạn muốn dùng.');
 };
 $('#saveGroup').onclick = async () => {
   const old = state.groups;
@@ -529,7 +633,7 @@ $('#stop').onclick = async () => {
 async function start(mode, input = payload()) {
   if (state.running || loading) return;
   if (mode === 'draft' && chosen.size !== 1)
-    return msg('Chọn đúng một nhóm để thử điền và dừng trước khi đăng.', true);
+    return msg('Chọn đúng một nơi để thử điền và dừng trước khi đăng.', true);
   busy(true);
   try {
     await save();
@@ -545,7 +649,7 @@ async function start(mode, input = payload()) {
 $('#demo').onclick = () => start('demo');
 $('#draft').onclick = () => start('draft', { ...payload(), tabToken: draftTarget?.token });
 function review(later) {
-  if (!chosen.size) return msg('Thêm và chọn nhóm nhận bài trước khi duyệt.', true);
+  if (!chosen.size) return msg('Chọn nơi nhận bài trước khi duyệt.', true);
   if (loading || !$('#body').value.trim()) return msg('Kiểm tra nội dung và ảnh trước khi gửi.', true);
   prepared = payload();
   $('#timeBox').hidden = !later;
@@ -568,10 +672,10 @@ function review(later) {
   );
   $('#approvedText').textContent = prepared.text;
   $('#approvedPhotos').replaceChildren(...pics().map((u) => photo(u, product.title, 'thumb')));
-  $('#recap').textContent = product.title + ' · ' + pics().length + ' ảnh · ' + chosen.size + ' nhóm';
+  $('#recap').textContent = product.title + ' · ' + pics().length + ' ảnh · ' + chosen.size + ' nơi';
   $('#consent').checked = false;
   $('#send').disabled = true;
-  $('#send').textContent = (later ? 'Hẹn đăng vào ' : 'Đăng vào ') + chosen.size + ' nhóm';
+  $('#send').textContent = (later ? 'Hẹn đăng vào ' : 'Đăng vào ') + chosen.size + ' nơi';
   $('#confirmModal').showModal();
 }
 $('#review').onclick = () => review(false);
@@ -666,7 +770,7 @@ function renderPlans() {
     wrap.append(r);
   }
   if (!jobs.length)
-    wrap.append(el('div', 'Chưa hẹn bài nào. Chọn nhóm ở trang Soạn bài, sau đó bấm Hẹn giờ.', 'empty'));
+    wrap.append(el('div', 'Chưa hẹn bài nào. Chọn nơi đăng ở trang Soạn bài, sau đó bấm Hẹn giờ.', 'empty'));
 }
 $('#testPlan').onclick = async () => {
   if (loading || state.running) return;
@@ -731,6 +835,14 @@ async function init() {
   historyList();
   renderPlans();
   busy(state.running);
+  if (state.draftOnly) $('#gemini').hidden = $('#ibGemini').hidden = true;
+  if (state.openGemini && !state.running && !$('#geminiModal').open) window.openGemini?.(true);
+  if (state.openTelegram && !state.running) {
+    show('plans');
+    $('#telegramSetup').open = true;
+    $('#telegramSetup').scrollIntoView({ block: 'center' });
+    $('#botToken').focus({ preventScroll: true });
+  }
   if (state.openGroupPreview) {
     window.addEventListener('focus', refreshDraftTabs);
     document.addEventListener('visibilitychange', () => {

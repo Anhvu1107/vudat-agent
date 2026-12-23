@@ -5,6 +5,11 @@
     selected = new Set(),
     working = false;
   const $i = (s) => $('#ib' + s);
+  function approveOnce(owner, r) {
+    return askUser('Đăng thật lên trang cá nhân ' + owner + '?',
+      r.filename + '\n\n' + r.text + '\n\nGiữ đối tượng xem hiện tại của Facebook. Không đăng nhóm, không bật lịch.',
+      'Cho trợ lý đăng một lần', 'ibApproveOnce');
+  }
   function clearPreview() {
     const example = $i('Example');
     const empty = el('div', '', 'ibEmpty');
@@ -15,7 +20,7 @@
     example.replaceChildren(empty);
   }
   function summary() {
-    $i('Total').textContent = selected.size + ' nhóm đã chọn';
+    $i('Total').textContent = selected.size + ' nơi đã chọn';
     $i('Help').textContent =
       $i('Topic').value === 'auto'
         ? 'Ví dụ Cua-304.jpg, Cua-430.jpg, Panel-EPS-01.png, Nep-U.jpg. AI không đoán mác inox từ màu ảnh.'
@@ -56,6 +61,7 @@
       o.topic,
       o.contact,
       o.ids,
+      o.daily,
       o.awake,
       o.tones,
       o.products,
@@ -69,7 +75,7 @@
       $i('AI').checked = !!o.model;
       for (const k of ['Model', 'Facts', 'Products']) $i(k).value = o[k.toLowerCase()] || '';
       saved = key;
-      selected = new Set(o.ids);
+      selected = new Set(o.daily && !on ? [] : o.ids);
       $i('Path').value = o.path;
       $i('Contact').value = o.contact;
       $i('Topic').replaceChildren(...Object.entries(o.labels).map(([k, v]) => new Option(v, k)));
@@ -83,7 +89,7 @@
     const list = $i('Groups');
     list.replaceChildren();
     if (!state.groups.length)
-      list.append(el('p', 'Thêm nhóm trong mục Hội nhóm, rồi đánh dấu những nhóm nhận bài ở đây.'));
+      list.append(el('p', 'Thêm trang cá nhân hoặc nhóm trong mục Nơi đăng, rồi đánh dấu tại đây.'));
     for (const g of state.groups) {
       const label = el('label', '', 'check');
       const box = el('input');
@@ -98,7 +104,7 @@
         clearPreview();
       };
       const name = el('span', g.name);
-      name.append(el('small', 'facebook.com/groups/' + g.id));
+      name.append(el('small', g.url.replace('https://www.', '')));
       const style = el('select');
       style.setAttribute('aria-label', 'Giọng văn cho ' + g.name);
       for (const [v, t] of [
@@ -119,6 +125,20 @@
       list.append(wrap);
     }
     $i('Calendar').textContent = calendar(state.calendar);
+    if (o.daily) {
+      const plan = o.daily;
+      const names = ids => ids.map(id => state.groups.find(g => g.id === id)?.name || 'Nơi đã đổi').join(', ');
+      const details = el('div');
+      details.append(el('strong', 'Lịch Telegram · ' + (on ? 'Đang dùng' : 'Đã tắt')));
+      if (o.rotationSummary) details.append(el('p',o.rotationSummary));
+      details.append(el('p',plan.reusePhotos ? '♻️ Hết ảnh mới, xoay ảnh cũ với nội dung mới.' : 'Chỉ dùng ảnh mới.'));
+      for (const t of plan.times) details.append(el('p',t + ' · ' +
+        (o.slotLabels?.[t] ? o.slotLabels[t]+' · ' : '') +
+        (plan.rotate && !plan.routes[t] ? 'Luân phiên · ' : '') +
+        (names(plan.routes[t] || plan.common) || 'Chưa chọn nơi')));
+      details.append(el('small','Để giữ cách xoay ảnh, sản phẩm và nơi riêng từng giờ, hãy sửa và bật trong Telegram → Lịch đăng → Lịch hằng ngày.'));
+      $i('Calendar').append(details);
+    }
     const next = on && !state.paused ? slots.next(state.calendar, state.jobs)[0] : null;
     $i('Status').className = 'badge ' + (next ? 'done' : state.paused ? 'stopped' : '');
     $i('Status').textContent = state.paused
@@ -129,10 +149,10 @@
     $i('Plan').textContent = 'Thư mục ảnh · ' + $i('Status').textContent;
     $i('Toggle').textContent = on ? 'Tắt tự đăng' : 'Bật tự đăng';
     $i('Toggle').className = on ? 'stop' : 'primary';
-    $i('Last').textContent = o.last || 'Mỗi ảnh chỉ dùng một lần. Hết ảnh sẽ bỏ qua khung giờ đó.';
+    $i('Last').textContent = o.last || (o.daily?.reusePhotos ? 'Có thể dùng lại ảnh cũ với bài mới.' : 'Mỗi ảnh chỉ dùng một lần. Hết ảnh sẽ bỏ qua khung giờ đó.');
     $i('Hint').textContent = on
-      ? 'Các giờ đã lưu sẽ chạy tự động. Tắt tự đăng trước khi sửa cài đặt. Xem kết quả từng nhóm ở Lịch sử.'
-      : 'Xem thử chỉ xử lý ảnh trên máy. Khi bật tự đăng, trợ lý sẽ gửi bài đến các nhóm đã chọn mà không hỏi lại.';
+      ? 'Các giờ đã lưu sẽ chạy tự động. Tắt tự đăng trước khi sửa cài đặt. Xem kết quả từng nơi ở Lịch sử.'
+      : 'Ảnh được xử lý trên máy. Nếu bật Gemini, xem thử có thể dùng một lượt viết. Lịch tự đăng sẽ gửi bài đến các nơi đã chọn mà không hỏi lại.';
     summary();
   };
   for (const id of ['Path', 'Contact', 'Topic', 'Facts', 'Products', 'AI', 'Model'])
@@ -166,16 +186,49 @@
         'small',
         r.filename + ' · ' + (r.position === 'kept' ? 'Đã có logo' : 'Đã chèn logo')
       );
+        const imageInfo = details.textContent;
+        const source = id => {
+          details.textContent = imageInfo + (r.sources?.[id] ? ' · ' + r.sources[id] : '');
+        };
+        source(opts.ids[0] || 'preview');
       box.replaceChildren(head, details, el('div', r.text, 'ibText'), photo(r.url, r.filename));
+      if (r.replacement) box.prepend(el('p', r.replacement));
       if (opts.ids.length > 1) {
         const choose = el('select');
         choose.setAttribute('aria-label', 'Xem nội dung theo nhóm');
         for (const id of opts.ids)
           choose.add(new Option(state.groups.find((g) => g.id === id).name, id));
-        choose.onchange = () => (box.querySelector('.ibText').textContent = r.variants[choose.value]);
+          choose.onchange = () => {
+            box.querySelector('.ibText').textContent = r.variants[choose.value];
+            source(choose.value);
+          };
         box.prepend(choose);
       }
       if (r.skipped) box.append(el('p', 'Đã bỏ qua ' + r.skipped + ' ảnh. ' + r.warning));
+      if (r.once) {
+        const owner = state.profile;
+        const send = button('Đăng một lần lên trang cá nhân', async () => {
+          if (working || state.running) return;
+          if (state.profile !== owner || JSON.stringify(opts) !== JSON.stringify(config()))
+            return clearPreview();
+          if (!await approveOnce(owner, r)) return;
+          send.disabled = true;
+          working = true;
+          busy(true);
+          try {
+            state = await call('profileOnce', { id: r.once, confirm: true });
+            historyList();
+            renderPlans();
+            box.replaceChildren(el('strong', state.outcome.text), el('div', r.text, 'ibText'), photo(r.url, r.filename));
+            msg(state.outcome.text, state.outcome.kind !== 'ok');
+          } finally {
+            working = false;
+            busy(false);
+          }
+        }, 'primary');
+        send.id = 'ibProfileOnce';
+        box.append(el('p', 'Chỉ trang cá nhân · ' + owner + ' · Giữ đối tượng xem hiện tại trên Facebook.'), send);
+      }
     } catch (e) {
       box.replaceChildren(el('p', e.message));
     } finally {
@@ -190,14 +243,14 @@
     if (!on) {
       if ($i('AI').checked && !opts.model) return msg('Nhập tên mô hình Ollama đã cài.', true);
       if (state.paused) return msg('Lịch đang tạm dừng. Vào Lịch đăng để bật lại.', true);
-      if (!opts.ids.length) return msg('Chọn nhóm nhận bài trước.', true);
+      if (!opts.ids.length) return msg('Chọn nơi nhận bài trước.', true);
       if (!opts.calendar) return msg('Bấm Chỉnh lịch, chọn ngày và lưu giờ trước.', true);
       const names = state.groups
         .filter((g) => selected.has(g.id))
         .map((g) => '• ' + g.name + ' (' + g.id + ')')
         .join('\n');
       if (
-        !confirm(
+        !await askUser('Bật lịch từ thư mục?',
           'Cho phép tự đăng thật bằng tài khoản Facebook đã đăng nhập?\n\n' +
             opts.path +
             '\n' +
@@ -208,7 +261,9 @@
             opts.contact +
             '\n\n' +
             names +
-            '\n\nMỗi lượt sẽ gửi một ảnh và bài viết đến các nhóm trên, không hỏi lại. Chỉ dùng ảnh được phép đăng và nhóm cho phép bán hàng.'
+            (state.inbox.daily ? '\n\nLịch này sẽ thay lịch Telegram, bỏ ưu tiên hàng tồn, xoay ảnh cũ, sản phẩm và nơi riêng từng giờ.' : '') +
+            '\n\nMỗi lượt sẽ gửi một ảnh và bài viết đến các nơi trên, không hỏi lại. Kiểm tra quyền đăng và đối tượng xem trên Facebook.',
+          'Bật tự đăng'
         )
       )
         return;

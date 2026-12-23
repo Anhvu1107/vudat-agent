@@ -120,7 +120,6 @@ test(
     for (const p of [a.panel, b.panel]) {
       p.on('pageerror', (e) => errors.push(e.message));
       p.setDefaultTimeout(10000);
-      p.on('dialog', (d) => d.accept());
       await p.waitForSelector('.product');
     }
     const p = a.panel,
@@ -146,6 +145,7 @@ test(
     await p.click('#moveData');
     await p.fill('#moveKey', 'test-move-key');
     await p.click('#exportData');
+      await p.click('#approveAction');
     await p.waitForFunction(() => document.querySelector('#moveInfo').textContent.endsWith('.vudat'));
     const file = (await p.innerText('#moveInfo')).split('sang máy mới. ').at(-1);
     await q.click('[data-page=plans]');
@@ -153,6 +153,7 @@ test(
     await q.fill('#moveKey', 'test-move-key');
     await q.setInputFiles('#moveFile', file);
     await q.click('#importData');
+      await q.click('#approveAction');
     await q.waitForSelector('#jobs .queued', { state: 'attached' });
     await q.click('#moveModal [data-close]');
     assert.ok(b.store.db.paused);
@@ -177,8 +178,8 @@ test(
     await p.click('#testPlan');
     await p.waitForSelector('#jobs .queued');
     const closed = a.ctx.waitForEvent('close', { timeout: 8000 });
-    p.once('dialog', (d) => d.accept());
     await p.click('#trayMode');
+    await p.click('#approveAction');
     await closed;
     assert.ok(messages.includes('BACKGROUND'));
     const b = await launch({

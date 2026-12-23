@@ -5,14 +5,15 @@
 <title>Vũ Đạt • Trợ lý đăng bài</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="inbox.css">
+<script src="scenarios.js" defer></script><script src="sales.js" defer></script>
 <script src="catalog.js" defer></script><script src="branding.js" defer></script><script src="slots.js" defer></script><script src="ui.js" defer></script><script src="planning.js" defer></script>
-<script src="inbox.js" defer></script><script src="settings.js" defer></script>
+<script src="inbox.js" defer></script><script src="settings.js" defer></script><script src="gemini.js" defer></script>
 </head>
 <body>
 <input id="inboxRenderer" hidden type="file" accept="image/jpeg,image/png,image/webp">
 <header><div class="wrap top">
 <img class="logo" src="img/vudat.svg" alt="Vũ Đạt">
-<nav><button data-page="compose" class="active"><i data-i="pen"></i>Soạn bài</button><button data-page="inbox" hidden><i data-i="folder"></i>Thư mục ảnh</button><button data-page="groups"><i data-i="group"></i>Hội nhóm <small id="nGroups">0</small></button><button data-page="plans"><i data-i="calendar"></i>Lịch đăng <small id="nPlans">0</small></button><button data-page="history"><i data-i="history"></i>Lịch sử</button></nav>
+<nav><button data-page="compose" class="active"><i data-i="pen"></i>Soạn bài</button><button data-page="inbox" hidden><i data-i="folder"></i>Thư mục ảnh</button><button data-page="groups"><i data-i="group"></i>Nơi đăng <small id="nGroups">0</small></button><button data-page="plans"><i data-i="calendar"></i>Lịch đăng <small id="nPlans">0</small></button><button data-page="history"><i data-i="history"></i>Lịch sử</button></nav>
 <button class="fb" id="login"><i data-i="facebook"></i>Mở Facebook<i data-i="out"></i></button></div></header>
 <main class="wrap">
 <section id="compose" class="page">
@@ -26,12 +27,12 @@
 <div class="columns">
 <div class="column">
 <section class="card editor">
-<div class="row title"><h2>Sản phẩm của xưởng</h2><button class="link" id="ai"><i data-i="stars"></i>AI trên máy</button></div>
+<div class="row title"><h2>Sản phẩm của xưởng</h2><div class="row"><button class="link" id="gemini"><i data-i="stars"></i>Gemini</button><button class="link" id="ai">Ollama</button></div></div>
 <div id="products"></div>
 <div class="request"><i data-i="stars"></i><input type="text" id="command" maxlength="180" placeholder="Ví dụ: Viết bài ngắn về cửa 430" aria-label="Chọn mẫu bằng câu lệnh"><button id="write">Soạn nhanh<i data-i="arrow"></i></button></div>
 <div class="row line"><h2>Nội dung</h2><div id="tones"><button data-tone="trade" class="chosen">Thợ thi công</button><button data-tone="owner">Chủ kho</button><button data-tone="short">Ngắn gọn</button></div></div>
 <div class="textwrap"><textarea id="body" aria-label="Nội dung bài đăng" maxlength="5000" spellcheck="false"></textarea>
-<div class="row under"><button class="link" id="reset"><i data-i="redo"></i>Lấy lại mẫu</button><span id="length"></span></div></div>
+<div class="row under"><button class="link" id="nextCopy"><i data-i="redo"></i>Đổi mẫu</button><button class="link" id="reset">Mẫu gốc</button><span id="length"></span></div></div>
 <div id="drop">
 <div class="row"><label class="check"><input type="checkbox" id="brand" checked><b>Tự gắn logo Vũ Đạt</b></label>
 <label class="upload"><i data-i="image"></i>Thêm ảnh<input type="file" multiple id="files" accept="image/png,image/jpeg,image/webp"></label></div>
@@ -45,7 +46,7 @@
 <div class="photos"><label class="check"><input type="checkbox" id="photo" checked><span id="photoLabel">Dùng ảnh xưởng</span></label></div>
 </section>
 <section class="card picker">
-<div class="row"><h2>Nhóm nhận bài <span id="counter"></span></h2><button id="addHere" class="link"><i data-i="plus"></i>Thêm nhóm</button></div>
+<div class="row"><h2>Nơi đăng <span id="counter"></span></h2><button id="addHere" class="link"><i data-i="plus"></i>Thêm nhóm</button></div>
 <div id="picks"></div>
 </section>
 </div>
@@ -62,9 +63,10 @@
 </div>
 </section>
 <section class="page" id="groups" hidden>
-<div class="heading"><h1>Hội nhóm</h1><button id="addGroup" class="primary"><i data-i="plus"></i>Thêm nhóm</button></div>
-<div class="card list"><div class="row title"><h2>Nhóm đã lưu</h2><button data-goto="compose" class="link">Quay lại soạn bài<i data-i="arrow"></i></button></div>
-<p>Chỉ thêm nhóm bạn đã tham gia và được phép đăng bán. Bạn có thể dán nhiều đường dẫn cùng lúc.</p><div id="allGroups"></div></div>
+<div class="heading"><h1>Nơi đăng</h1><button id="addGroup" class="primary"><i data-i="plus"></i>Thêm nhóm</button></div>
+<div class="card list"><div class="row title"><h2>Danh sách đã lưu</h2><button data-goto="compose" class="link">Quay lại soạn bài<i data-i="arrow"></i></button></div>
+<div class="row"><button class="secondary" id="addProfile">Thêm trang cá nhân của tôi</button><button class="link" data-goto="plans">Lưu tài khoản Facebook</button></div>
+<p>Thêm trang cá nhân sau khi lưu tài khoản ở Lịch đăng. Facebook giữ đối tượng xem hiện tại. Chỉ thêm nhóm cho phép đăng bán.</p><div id="allGroups"></div></div>
 </section>
 <section class="page" id="inbox" hidden>
   <div class="heading"><h1>Tự đăng từ thư mục ảnh</h1><span id="ibStatus" class="badge"></span></div>
@@ -79,8 +81,9 @@
           <label>Zalo của xưởng<input type="tel" maxlength="22" class="slotField" id="ibContact"></label>
         </div>
         <small id="ibHelp"></small>
-        <details class="advanced"><summary>Nội dung theo nhóm</summary><p>Chọn giọng văn bên dưới từng nhóm. Giữ nguyên mẫu xưởng nếu chưa cài Ollama.</p>
-        <label class="check"><input type="checkbox" id="ibAI">Viết lại bằng Ollama trên máy</label>
+        <details class="advanced"><summary>Nội dung theo nơi đăng</summary><p>Trợ lý luân phiên cách mở bài và chủ đề theo lịch sử từng nơi. Ngay cả khi chọn cùng giọng văn, các nhóm vẫn có thể nhận bài khác nhau. Bấm Xem thử để đọc từng bản.</p>
+        <button id="ibGemini" class="link">Gemini · Cài đặt và viết thử</button>
+        <label class="check"><input type="checkbox" id="ibAI">Ưu tiên Ollama trên máy thay cho Gemini</label>
         <input class="slotField" id="ibModel" placeholder="Tên mô hình đã cài, ví dụ qwen3:1.7b">
         <label class="slotLabel" for="ibFacts">Thông tin đã xác nhận, thêm vào cuối bài</label>
         <textarea id="ibFacts" rows="2" maxlength="360" placeholder="Ví dụ, giờ nhận tư vấn tại xưởng"></textarea>
@@ -89,7 +92,7 @@
         <small>Ảnh quatlanh-01.jpg dùng mẫu trên. Mã chỉ gồm chữ không dấu và số.</small></details>
       </section>
       <section class="card">
-        <div class="row"><h2>Nhóm nhận bài</h2><button class="link" data-goto="groups"><i data-i="plus"></i>Quản lý nhóm</button></div>
+        <div class="row"><h2>Nơi đăng</h2><button class="link" data-goto="groups"><i data-i="plus"></i>Quản lý nơi đăng</button></div>
         <div id="ibGroups"></div>
         <div class="row ibWhen"><h2>Lịch hằng tuần</h2><button class="link" data-goto="plans"><i data-i="calendar"></i>Chỉnh lịch</button></div>
         <div id="ibCalendar"></div>
@@ -101,7 +104,7 @@
     <aside class="card ibPreview">
       <div class="row"><h2>Bài tiếp theo</h2><button class="secondary" id="ibPreview"><i data-i="play"></i>Xem thử</button></div>
       <div id="ibExample" aria-live="polite"></div>
-      <div id="ibHint" class="hint">Xem thử chỉ xử lý ảnh trên máy. Khi bật tự đăng, trợ lý sẽ gửi bài đến các nhóm đã chọn mà không hỏi lại.</div>
+      <div id="ibHint" class="hint">Ảnh được xử lý trên máy. Nếu bật Gemini, xem thử có thể dùng một lượt viết. Lịch tự đăng sẽ gửi bài đến các nơi đã chọn mà không hỏi lại.</div>
       <button class="link" data-goto="plans">Chạy nền khi đi vắng<i data-i="arrow"></i></button>
     </aside>
   </div>
@@ -110,15 +113,52 @@
 <div class="heading"><h1>Lịch đăng</h1><div class="actions"><button class="secondary" id="moveData">Chuyển máy</button><button class="primary" data-goto="compose">Soạn bài mới<i data-i="arrow"></i></button></div></div>
 <section class="card guardCard">
   <div class="row"><h2>Kiểm tra người đăng</h2><b id="profileLabel" class="badge"></b></div>
-  <p>Dán liên kết trang cá nhân hoặc ID Facebook. Trợ lý chỉ gửi nếu liên kết người đăng trong khung soạn khớp với tài khoản đã lưu.</p>
+  <p>Dán liên kết trang cá nhân hoặc ID Facebook. Trợ lý đối chiếu liên kết người đăng. Nếu khung soạn cá nhân không có liên kết, trợ lý kiểm tra thêm quyền chỉnh sửa, tên và ảnh đại diện trên đúng trang đã lưu.</p>
   <div class="row"><input class="slotField" id="profileKey" aria-label="Trang Facebook cá nhân" placeholder="https://www.facebook.com/ten.cua.ban"><button class="secondary" id="saveProfile">Lưu tài khoản</button></div>
-  <details class="advanced"><summary>Chạy nền, sao lưu và thông báo Telegram</summary>
-    <label class="check"><input id="autoStart" type="checkbox">Mở trợ lý khi đăng nhập Windows trên máy này</label>
-    <label class="check"><input id="autoBackup" type="checkbox">Tạo bản sao .vudat mỗi ngày trong Downloads/VuDat-Backups</label>
-    <input class="slotField" id="backupKey" type="password" autocomplete="off" placeholder="Mật khẩu khôi phục, tối thiểu 8 ký tự">
+  <details class="advanced" id="telegramSetup"><summary>Telegram, chạy nền, sao lưu và VPS</summary>
+    <p id="telegramHealth" role="status"></p>
+    <p id="telegramReceipt" hidden></p>
+    <p>Hẹn trên điện thoại bằng <b>Telegram → Nơi đăng → Chọn nhóm Facebook</b>. Tích nhóm, chọn ảnh và giờ Việt Nam. Đọc từng bài trước khi bấm <b>Xác nhận hẹn</b>.</p>
+    <p>Muốn Telegram tiếp tục trả lời khi bạn đi vắng, bấm <b>Chạy nền</b> bên dưới. Đóng cửa sổ Vũ Đạt bằng dấu × sẽ tắt bot. Máy cần thức và có mạng.</p>
+    <fieldset class="runtimeBox">
+      <legend>Chạy nền</legend>
+      <label class="runtimeRow">Đóng trình duyệt riêng khi rảnh
+        <select id="idleSeconds"><option value="30">Sau 30 giây</option><option value="60" selected>Sau 1 phút</option><option value="180">Sau 3 phút</option><option value="300">Sau 5 phút</option><option value="0">Giữ mở</option></select>
+      </label>
+      <p>Bot vẫn nhận tin. Khi cần xử lý ảnh, kiểm tra Facebook hoặc đăng bài, trợ lý tự mở lại trình duyệt. Chế độ chạy nền tự khởi động lại tiến trình gặp lỗi.</p>
+      <label class="check"><input id="alerts" type="checkbox" checked>Báo lỗi và khôi phục qua Telegram riêng</label>
+      <label class="check"><input id="checkLogin" type="checkbox" checked>Kiểm tra đăng nhập Facebook định kỳ mỗi 6 giờ khi bật báo lỗi</label>
+      <label class="check"><input id="autoStart" type="checkbox">Chạy nền sau khi đăng nhập Windows</label>
+    </fieldset>
+    <fieldset class="runtimeBox">
+      <legend>Ảnh tạm và bản sao</legend>
+      <label class="check"><input id="cleanup" type="checkbox" checked>Dọn tệp tải dở và tệp lịch đã kết thúc sau 24 giờ</label>
+      <p id="cleanupNote"></p>
+      <label class="check"><input id="autoBackup" type="checkbox">Sao lưu hằng ngày vào Downloads/VuDat-Backups</label>
+      <input class="slotField" id="backupKey" type="password" autocomplete="off" aria-label="Mật khẩu khôi phục" placeholder="Mật khẩu khôi phục, tối thiểu 8 ký tự">
+      <label class="runtimeRow">Giữ bản sao tự động
+        <select id="keepBackups"><option value="0">Tất cả</option><option value="7">7 bản gần nhất</option><option value="14">14 bản gần nhất</option><option value="30">30 bản gần nhất</option></select>
+      </label>
+      <p id="backupNote"></p>
+    </fieldset>
+    <details class="runtimeBox"><summary>VPS · Khởi động khi bật máy và cảnh báo mất kết nối</summary>
+      <p>Trên VPS đã đăng nhập Facebook và ghép Telegram, xuất cấu hình rồi chọn Import Task trong Task Scheduler bằng đúng tài khoản Windows. Giữ tùy chọn chạy cả khi chưa đăng nhập. Chỉ nhập mật khẩu Windows trong Task Scheduler.</p>
+      <button class="secondary" id="exportTask">Xuất cấu hình khởi động VPS</button>
+      <p id="taskNote" role="status">Xuất tệp chưa cài tác vụ. Khi dùng tác vụ VPS, tắt mở cùng Windows và thoát bản trên máy cũ. Chạy Dung-VPS.cmd trước khi mở bảng điều khiển trên VPS.</p>
+      <label class="check"><input id="monitor" type="checkbox">Gửi tín hiệu hoạt động tới Healthchecks.io mỗi phút</label>
+      <input class="slotField" id="ping" type="password" autocomplete="off" aria-label="URL giám sát Healthchecks.io" placeholder="https://hc-ping.com/…">
+      <p>Ghép Telegram tại Healthchecks.io để nhận cảnh báo khi cả máy tắt hoặc bot mất kết nối. Tín hiệu chỉ gửi sau khi bot đọc được cập nhật từ Telegram. Để trống URL để dùng lại thiết lập cũ.</p>
+    </details>
+    <h3>Telegram riêng</h3>
     <label class="check"><input id="telegram" type="checkbox">Báo kết quả và nhận lệnh qua Telegram riêng</label>
-    <div class="row"><input class="slotField" id="botToken" type="password" autocomplete="off" placeholder="Token bot riêng"><input class="slotField" id="chatId" placeholder="ID cá nhân Telegram"></div>
-    <p>Chỉ tài khoản đã khai báo được dùng /status, /pause và /resume trong chat riêng. /resume chỉ hoạt động sau khi chính bạn tạm dừng từ Telegram. Giữ trống mật khẩu và token để dùng lại giá trị đã lưu trên máy.</p>
+    <p>Chỉ dán token vào ô bên dưới. Nếu đã gửi token qua chat, hãy thu hồi và lấy token mới trong @BotFather. Sau đó tạo mã ghép và gửi riêng mã ghép cho bot của bạn.</p>
+    <div class="row"><input class="slotField" id="botToken" type="password" autocomplete="off" aria-label="Token bot riêng" placeholder="Token bot riêng"><button class="secondary" id="beginPair">Tạo mã ghép</button></div>
+    <div id="pairBox" hidden><p id="pairHint"></p><input class="slotField" readonly id="pairCode" aria-label="Lệnh ghép Telegram"><button class="link" id="finishPair">Đã gửi mã · Nhận ID</button></div>
+    <input class="slotField" id="chatId" aria-label="ID cá nhân Telegram" placeholder="ID cá nhân Telegram sau khi ghép">
+    <label class="check"><input id="telegramPhotos" type="checkbox">Nhận ảnh từ chat riêng vào thư mục chờ đăng</label>
+    <p id="telegramPath"></p>
+    <p>Trong Telegram, gửi một ảnh hoặc cả album. AI trên máy so với ảnh mẫu của xưởng và kho ảnh đã phân loại. Chạm số để sửa rồi bấm <b>Nhận</b>. Chỉ chọn mác inox khi bạn biết rõ. Với ảnh lẻ, bạn cũng có thể chọn trước trong <b>Gửi ảnh</b> hoặc ghi chú thích như Cua-304, Ban-le, Nep-V. Hỗ trợ JPG, PNG, WebP đến 20 MB mỗi ảnh. Lịch thư mục đã bật sẽ dùng ảnh trong hàng chờ.</p>
+    <p>Chạm <b>Lịch đăng</b> để tạm dừng hoặc tiếp tục, <b>Nơi đăng</b> để lọc các nhóm Facebook đã tham gia và <b>Kết quả</b> để mở bài. Nếu bàn phím bị ẩn, vào <b>Menu → Mở lại bàn phím 6 nút</b> trong chat riêng. Để trống token và mật khẩu để dùng lại thông tin đã lưu.</p>
     <button class="secondary" id="saveOptions">Lưu tùy chọn</button><p id="serviceNote"></p>
   </details>
 </section>
@@ -150,7 +190,7 @@
 <div id="logs"></div></div></section></main>
 <footer><div class="wrap foot">
 <div id="summary"><i data-i="group"></i><span id="chosenCount">Chưa chọn nhóm</span></div>
-<div class="actions"><button id="demo" title="Thử trên nhóm mô phỏng, không gửi lên Facebook" class="plain"><i data-i="play"></i>Thử trên máy</button><button id="draft" class="secondary">Điền thử 1 nhóm</button><button id="schedule" class="secondary"><i data-i="calendar"></i>Hẹn giờ</button><button id="review" class="primary">Duyệt và đăng<i data-i="arrow"></i></button></div>
+<div class="actions"><button id="demo" title="Thử trên nhóm mô phỏng, không gửi lên Facebook" class="plain"><i data-i="play"></i>Thử trên máy</button><button id="draft" class="secondary">Điền thử 1 nơi</button><button id="schedule" class="secondary"><i data-i="calendar"></i>Hẹn giờ</button><button id="review" class="primary">Duyệt và đăng<i data-i="arrow"></i></button></div>
 <button id="stop" class="stop" hidden>Dừng chạy</button></div></footer>
 <dialog id="groupModal"><div class="row title"><h2>Thêm hội nhóm</h2><button data-close aria-label="Đóng">×</button></div>
 <p>Dán mỗi đường dẫn một dòng. Muốn đặt tên dễ nhớ, viết tên nhóm và dấu | trước đường dẫn.</p>
@@ -160,9 +200,30 @@
 <dialog id="confirmModal"><div class="row title"><h2>Duyệt lượt đăng</h2><button data-close aria-label="Đóng">×</button></div>
 <div id="timeBox" class="hint" hidden><label class="check" id="autoTimeLine" hidden><input type="checkbox" id="autoTime">Dùng khung giờ trống tiếp theo</label><label for="at">Giờ tự đăng tại Việt Nam (UTC+7)</label><input type="datetime-local" id="at" required><div id="whenNote">Đến giờ, trợ lý sẽ tự bấm Đăng. Hãy giữ máy thức và không chuyển tài khoản.</div><label class="check consent"><input id="awake" type="checkbox">Giữ máy thức khi cắm sạc cho đến khi chạy xong</label></div>
 <p id="recap"></p><div id="approved"></div><div id="approvedText"></div><div id="approvedPhotos"></div>
-<p>Kiểm tra đúng nick trong tab Facebook của cửa sổ này. Trợ lý sẽ bấm Đăng lần lượt cho các nhóm đã chọn. Facebook có thể giới hạn tài khoản khi phát hiện hoạt động tự động hoặc bài lặp.</p>
-<label class="check consent"><input type="checkbox" id="consent">Tôi đã kiểm tra tài khoản, nội dung và quyền đăng bán tại các nhóm trên.</label>
+<p>Kiểm tra đúng nick trong tab Facebook của cửa sổ này. Trợ lý sẽ bấm Đăng lần lượt ở các nơi đã chọn. Facebook có thể giới hạn tài khoản khi phát hiện hoạt động tự động hoặc bài lặp.</p>
+<label class="check consent"><input type="checkbox" id="consent">Tôi đã kiểm tra tài khoản, nội dung và quyền đăng và đối tượng xem tại các nơi trên.</label>
 <div class="actions"><button data-close class="secondary">Hủy</button><button class="primary" id="send" disabled>Đăng bài</button></div></dialog>
+<dialog id="geminiModal" aria-labelledby="geminiTitle">
+  <div class="row title"><h2 id="geminiTitle">Viết bài với Gemini</h2><button data-close aria-label="Đóng">×</button></div>
+  <p id="gmUsage"></p>
+  <label>Khóa API từ Google AI Studio
+    <input id="gmKey" type="password" class="slotField" placeholder="Dán khóa Gemini tại đây" autocomplete="off" spellcheck="false" maxlength="256">
+  </label>
+  <label class="gmProduct">Sản phẩm viết thử<select id="gmTopic"></select></label>
+  <label class="check"><input id="gmAuto" type="checkbox">Dùng Gemini cho Telegram và thư mục ảnh</label>
+  <label class="check" id="gmRotateRow" hidden><input id="gmRotate" type="checkbox">Luân phiên khóa theo ngày của Google</label>
+  <p class="gmPrivacy">Mỗi lượt xin 5 bài. Google chỉ nhận tên sản phẩm, giọng văn và gợi ý chung. Ảnh, số Zalo, bài cũ và danh sách nhóm ở lại máy. Dự án có thanh toán có thể phát sinh phí.</p>
+  <p id="gmKeys" class="gmPrivacy" hidden></p>
+  <div class="gmButtons">
+    <button class="primary" id="gmTry">Lưu và viết thử</button>
+    <button class="secondary" id="gmSave">Chỉ lưu</button>
+    <button class="link" id="gmAdd" hidden>Thêm dự phòng</button>
+    <button class="link" id="gmForget" hidden>Quên tất cả khóa</button>
+  </div>
+  <div id="gmNote" role="status" class="hint"></div>
+  <div id="gmPreview" hidden></div>
+  <button class="secondary" id="gmApply" hidden>Dùng bản này trong ô soạn</button>
+</dialog>
 <dialog id="aiModal"><div class="row title"><h2>AI viết lại trên máy</h2><button data-close aria-label="Đóng">×</button></div>
 <p>Soạn nhanh dùng mẫu và nhận diện từ khóa ngay trên máy. Muốn viết tự do hơn, bạn có thể dùng mô hình đã tải trong Ollama. Chỉ nội dung bài được gửi đến Ollama trên máy này.</p>
 <div id="modelStatus" class="hint"></div><select id="models" aria-label="Mô hình trên máy" hidden></select>

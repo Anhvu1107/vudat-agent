@@ -74,7 +74,7 @@ internal sealed class VuDatLich : ApplicationContext {
             });
         });
     }
-    VuDatLich() {
+    VuDatLich(bool background) {
         dispatch.CreateControl();
         icon.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         var menu=new ContextMenuStrip();
@@ -83,14 +83,15 @@ internal sealed class VuDatLich : ApplicationContext {
         icon.DoubleClick+=(o,e)=>{if(hidden)Send("OPEN");else Tip("Bảng điều khiển đang mở trong Chrome hoặc Edge.");};
         restore.Click+=(o,e)=>Send("OPEN");
         quit.Click+=(o,e)=>Send("EXIT");
-        icon.Visible=true;Start(false,false);
+        icon.Visible=true;Start(background,false);
     }
-    [STAThread] static void Main(){
+    [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
         bool first;
         using(var guard=new Mutex(true,@"Local\VuDatLichAgent",out first)){
             if(!first){MessageBox.Show("Trợ lý đang chạy. Nhấp đúp biểu tượng Vũ Đạt gần đồng hồ Windows để mở lại.","Vũ Đạt");return;}
-            try{Application.Run(new VuDatLich());}catch(Exception e){MessageBox.Show(e.Message,"Vũ Đạt");}
+            try{Application.Run(new VuDatLich(Array.IndexOf(args,"--background")>=0));}
+            catch(Exception e){MessageBox.Show(e.Message,"Vũ Đạt");}
         }
     }
 }

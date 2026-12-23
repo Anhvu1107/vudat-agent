@@ -62,8 +62,8 @@
   $('#pauseJobs').onclick = async () => {
     if (
       state.paused &&
-      !confirm(
-        'Bật lịch trên máy này? Hãy kiểm tra nick Facebook, các bài chờ và bảo đảm máy cũ đã dừng. Các bài còn hạn sẽ tự đăng.'
+      !await askUser('Bật lịch trên máy này?',
+        'Kiểm tra nick Facebook, các bài chờ và bảo đảm máy cũ đã dừng. Các bài còn hạn sẽ tự đăng.', 'Bật lịch'
       )
     )
       return;
@@ -74,8 +74,8 @@
     if (loading || loadingMove) return msg('Chờ xử lý ảnh hoặc chuyển máy xong.', true);
     if (edited) return msg('Bấm Lưu giờ trước khi chuyển sang chạy nền.', true);
     if (
-      !confirm(
-        'Chuyển sang chạy nền sẽ đóng các tab trong cửa sổ riêng của trợ lý. Hãy hoàn tất đăng nhập và kiểm tra các nháp Facebook trước khi tiếp tục.'
+      !await askUser('Chạy nền trên máy này?',
+        'Chuyển sang chạy nền sẽ đóng các tab trong cửa sổ riêng của trợ lý. Hãy hoàn tất đăng nhập và kiểm tra các nháp Facebook trước khi tiếp tục.', 'Chạy nền'
       )
     )
       return;
@@ -86,7 +86,9 @@
     const d = await call('inspectJob', job.id);
     const item = workshop.products.find((p) => p.id === d.product);
     $('#jobLine').textContent = slots.label(d.at) + ' · ' + job.groups.join(', ');
-    $('#jobText').textContent = d.text;
+    $('#jobText').textContent = d.variants
+      ? d.ids.map((id, i) => job.groups[i] + '\n' + d.variants[id]).join('\n\n────────\n\n')
+      : d.text;
     const src = [...(d.usePhoto ? ['img/' + item.photo + '.webp'] : []), ...d.extra];
     $('#jobPhotos').replaceChildren(...src.map((s) => photo(s, item.title, 'thumb')));
     $('#jobModal').showModal();
@@ -122,8 +124,8 @@
     try {
       const pass = password();
       if (
-        !confirm(
-          'Xuất bản nháp, ảnh, lịch, nhóm và lịch sử rồi tạm dừng lịch ở máy này? Nhớ mật khẩu riêng, trợ lý không lưu mật khẩu này.'
+        !await askUser('Xuất dữ liệu và tạm dừng lịch?',
+          'Tệp gồm bản nháp, ảnh, lịch, nhóm và lịch sử. Nhớ mật khẩu riêng, trợ lý không lưu mật khẩu này.', 'Xuất và tạm dừng'
         )
       )
         return;
@@ -155,8 +157,8 @@
         file = $('#moveFile').files[0];
       if (!file || file.size > 90 * 1024 * 1024) throw Error('Chọn tệp .vudat không quá 90 MB.');
       if (
-        !confirm(
-          'Tệp sẽ thay bản nháp, ảnh nháp và khung giờ hiện tại. Danh sách nhóm và lịch sử sẽ được gộp. Lịch sẽ tạm dừng cho đến khi bạn bật lại. Tiếp tục?'
+        !await askUser('Nhập dữ liệu từ tệp?',
+          'Tệp sẽ thay bản nháp, ảnh nháp và khung giờ hiện tại. Danh sách nhóm và lịch sử sẽ được gộp. Lịch sẽ tạm dừng cho đến khi bạn bật lại.', 'Nhập dữ liệu'
         )
       )
         return;

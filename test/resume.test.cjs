@@ -67,9 +67,9 @@ test(
     t.after(() => reopen.ctx.close());
     await mock(reopen.ctx);
     const p = reopen.panel;
-    p.on('dialog', (d) => d.accept());
     await p.click('[data-page=plans]');
     await p.click('#retry');
+    await p.click('#approveAction');
     await p.waitForFunction(() => state.delivery === null && !state.running, null, { timeout: 23000 });
     assert.deepEqual(clicks, ['simulated-a', 'simulated-b', 'simulated-c']);
     assert.ok(reopen.store.db.paused);

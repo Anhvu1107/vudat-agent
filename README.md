@@ -1,6 +1,18 @@
 # Vũ Đạt Agent 5.0
 
-Trợ lý đăng bài cho xưởng Vũ Đạt trên Windows x64. Ứng dụng có thể lấy ảnh từ thư mục theo lịch, gắn logo, soạn nội dung từ mẫu và đăng vào các nhóm đã chọn. Máy chạy cần có Chrome hoặc Edge và duy trì đăng nhập.
+Trợ lý đăng bài cho xưởng Vũ Đạt trên Windows x64. Ứng dụng có thể lấy ảnh từ thư mục theo lịch, gắn logo, soạn nội dung từ mẫu và đăng lên trang cá nhân của bạn hoặc các nhóm đã chọn. Máy chạy cần có Chrome hoặc Edge và duy trì đăng nhập.
+
+## Viết bài với Gemini
+
+Trong bản mã nguồn này, bấm **Gemini** cạnh **Sản phẩm của xưởng**. Dán khóa API ngay trong ứng dụng và chọn **Lưu và viết thử**. Bật **Dùng Gemini cho Telegram và thư mục ảnh** nếu muốn áp dụng cho lịch mới. Mỗi lượt yêu cầu năm bài để dùng dần. Xem [5 bài Gemini viết về cửa kho lạnh](docs/5-bai-gemini-cua-kho-lanh.md). Ứng dụng chỉ đếm số lượt đã gọi trên máy. Google áp dụng [hạn mức theo dự án](https://aistudio.google.com/rate-limit). Xem [cách quản lý khóa, dữ liệu và chi phí](Huong-dan.md#viết-bài-với-gemini).
+
+## Chọn nhóm Facebook và hẹn đăng qua Telegram
+
+Trong chat riêng đã ghép, vào **Nơi đăng → Chọn nhóm Facebook**. Lọc các nhóm đã tham gia theo lĩnh vực, khu vực, tên hoặc mục yêu thích. Tích từng nhóm cho phép bán hàng, chọn ảnh và giờ Việt Nam. Bạn cũng có thể bắt đầu từ **Lịch đăng → Hẹn bài mới** để chọn ảnh trước. Khi đã hẹn, máy tự đăng đúng nội dung đã chọn dù điện thoại tắt. Đọc từng bản xem trước. Bấm **Viết bài khác** nếu muốn đổi nội dung và giữ nguyên ảnh, nơi đăng, giờ hẹn. Bấm **Xác nhận hẹn** dưới bản ưng ý để lưu. Bot có nút hủy cho lịch đã tạo từ Telegram. Máy Windows vẫn phải chạy Vũ Đạt và giữ kết nối. Xem [hướng dẫn hẹn một bài](Huong-dan.md#hẹn-một-bài-ngay-trong-telegram).
+
+Chọn **Ảnh chờ → Xem mẫu bài** trong Telegram để duyệt các mặt hàng, tình huống bán hàng và ba giọng văn. Trên máy, bấm **Đổi mẫu** ở màn hình soạn. Xem [15 ví dụ ngắn](docs/15-mau-chao-hang.md). Quy tắc đặt tên và các nút được mô tả trong [hướng dẫn](Huong-dan.md). Các bài theo tình huống nằm trong `ui/scenarios.js`, tên sản phẩm và câu chào bán trong `ui/sales.js`, cách tránh lặp theo nơi đăng trong `lib/caption.cjs`.
+
+Trong bản mã nguồn này, mở **VuDat-Lich.exe → Lịch đăng** để ghép bot và lưu tài khoản Facebook. Vào **Nơi đăng** để thêm trang cá nhân. Bàn phím Telegram có 6 mục cho phép chọn sản phẩm, gửi ảnh, xem thử bài có logo, kiểm tra lịch và mở bài đã đăng. Xem [cách thiết lập](Huong-dan.md). Mở **Hen-nhap-thu-muc.cmd** để hẹn thử một ảnh và dừng trước nút Đăng. Các bổ sung này chưa có trong gói 5.0 cũ.
 
 ## Dùng trên máy Windows
 

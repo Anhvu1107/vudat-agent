@@ -1,6 +1,18 @@
 .guardCard {
   margin-bottom: 18px;
 }
+.runtimeBox {
+  min-width: 0;
+  margin: 18px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.runtimeBox legend { font-weight: 650; font-size: 15px; padding: 0 6px; }
+.runtimeBox .slotField { width: 100%; }
+.runtimeBox p { overflow-wrap: anywhere; }
+.runtimeRow { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:14px; }
+.runtimeRow select { min-width:160px; background:white; color:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; }
 .guardCard .row {
   gap: 12px;
   flex-wrap: wrap;
@@ -170,13 +182,26 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-#ibExample img {
+#ibExample img, #reviewGroup img {
   width: 100%;
   max-height: 320px;
   object-fit: contain;
   display: block;
   background: #f3f6fa;
   border-radius: 10px;
+}
+#reviewGroup {
+  width: min(570px, 94vw);
+  max-height: 94vh;
+  overflow-y: auto;
+}
+#reviewGroup img {
+  max-height: min(28vh, 245px);
+}
+#reviewGroup small {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
 }
 .ibEmpty {
   border: 1px dashed #b5c8e1;

@@ -1,5 +1,6 @@
 'use strict';
 const workshop = (() => {
+  const sales = typeof module === 'undefined' ? salesLibrary : require('./sales.js');
   const phone = '0363 003 507';
   const door = (grade) => ({
     id: 'door' + grade,
@@ -12,17 +13,6 @@ const workshop = (() => {
       'cua ' + grade,
       grade === 304 ? 'cua mang xanh' : 'cua mang trong suot',
     ],
-    fact:
-      'Cửa kho lạnh inox ' +
-      grade +
-      ' một cánh, mở bản lề, có tay khóa. ' +
-      (grade === 304
-        ? 'Lớp màu xanh trong ảnh là màng bảo vệ bề mặt inox.'
-        : 'Bên ngoài cửa có lớp màng bảo vệ trong suốt.'),
-    trade: 'Anh em đang làm kho lạnh cần cửa inox ' + grade + ' cho công trình?',
-    owner: 'Cần thay cửa kho lạnh nhưng chưa biết đo từ đâu?',
-    ask: 'Gửi xưởng chiều rộng × chiều cao lọt lòng ô cửa, độ dày vách và một ảnh vị trí lắp để xưởng kiểm tra quy cách, báo giá nhé.',
-    short: 'Gửi kích thước lọt lòng ô cửa và độ dày vách để nhận báo giá.',
   });
   const products = [
     door(304),
@@ -40,11 +30,6 @@ const workshop = (() => {
         'panel kho lanh',
         'tam cach nhiet',
       ],
-      fact: 'Xưởng Vũ Đạt làm panel EPS thủ công, hai mặt tôn định hình, lõi xốp EPS. Tấm dùng cho vách kho lạnh và vách ngăn nhà xưởng.',
-      trade: 'Anh em cần đặt panel theo kích thước công trình?',
-      owner: 'Định ngăn thêm một gian kho hoặc thay vài tấm vách cũ?',
-      ask: 'Gửi xưởng khổ rộng, chiều dài, độ dày và số tấm cần dùng. Nếu thay tấm cũ, chụp thêm mặt cắt và kiểu ngàm để xưởng đối chiếu nhé.',
-      short: 'Gửi chiều rộng, chiều dài, độ dày và số tấm cần dùng để xưởng báo giá.',
     },
     {
       id: 'trim',
@@ -59,11 +44,6 @@ const workshop = (() => {
         'nep goc vach panel',
         'op goc vach',
       ],
-      fact: 'Vũ Đạt có nẹp U ôm mép panel, nẹp V trong và V ngoài để ốp góc, thanh la che mối nối phẳng giữa các tấm.',
-      trade: 'Anh em đang hoàn thiện vách panel, còn thiếu nẹp hay thanh la?',
-      owner: 'Mép và góc vách kho cần ốp nẹp loại nào?',
-      ask: 'Gửi loại nẹp, kích thước, chiều dài và số lượng từng loại. Với nẹp U, cho xưởng biết thêm độ dày tấm panel nhé.',
-      short: 'Gửi kích thước và số lượng từng loại để xưởng báo giá.',
     },
     {
       id: 'parts',
@@ -79,20 +59,12 @@ const workshop = (() => {
         'gioang cua',
         'phu kien lap dat',
       ],
-      fact: 'Xưởng Vũ Đạt có bản lề, tay khóa và gioăng cửa kho lạnh. Ảnh minh họa phụ kiện.',
-      trade: 'Anh em cần tìm phụ kiện thay thế cho cửa kho lạnh?',
-      owner: 'Cần thay bản lề, tay khóa hay gioăng cửa kho lạnh?',
-      ask: 'Chụp giúp xưởng toàn bộ cánh cửa và cận cảnh chi tiết cũ kèm thước đo. Có ảnh lỗ bắt vít và mã phụ kiện thì càng dễ đối chiếu.',
-      short: 'Gửi ảnh chi tiết cũ kèm thước đo và số lượng để xưởng đối chiếu, báo giá.',
+      fact: 'Ảnh minh họa phụ kiện.',
     },
   ];
   function write(item, tone, contact = phone) {
-    const start = tone === 'short' ? item.title + ' • Xưởng Vũ Đạt' : item[tone];
-    const facts = item.fact;
-    const end = tone === 'short' ? item.short : item.ask;
-    return [start, facts, end, contact.trim() ? 'Liên hệ xưởng Vũ Đạt • Zalo ' + contact.trim() : '']
-      .filter(Boolean)
-      .join('\n\n');
+    const [draft] = sales.drafts(item.id, tone);
+    return sales.format(draft, contact, item.illustration ? item.fact : '');
   }
   const norm = (s) =>
     s

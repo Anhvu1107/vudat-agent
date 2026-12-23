@@ -197,8 +197,8 @@ test(
     );
     assert.deepEqual(hits, []);
     assert.equal(inbox.view().count, 0);
-    p.once('dialog', (d) => d.accept());
     await p.click('#ibToggle');
+    await p.click('#approveAction');
     await p.waitForFunction(() => state.inbox.enabled);
     assert.equal(
       (
@@ -216,10 +216,27 @@ test(
     );
     assert.equal(store.db.history[0].filename, 'Cua-304.jpg');
     assert.match(store.db.history[0].caption, /inox 304/);
+    assert.match(store.db.history[1].caption, /inox 304/);
+    const [a,b] = store.db.history.map(r => r.caption.split('\n'));
+    assert.equal(a.length, 3);
+    assert.equal(b.length, 3);
+    assert.notEqual(a[0], b[0]);
+    assert.notEqual(a[1], b[1]);
     assert.equal(inbox.view().count, 1);
     assert.equal(await p.isEnabled('#ibToggle'), true);
     await p.click('#ibToggle');
     await p.waitForFunction(() => !state.inbox.enabled);
+    const ref = hash(fs.readFileSync(file)).slice(0, 32);
+    const before = JSON.stringify(store.db);
+    const original = await inbox.viewPhoto(inbox.view().path, ref, false);
+    const marked = await inbox.viewPhoto(inbox.view().path, ref, true);
+    assert.equal(original.rows[0].used, true);
+    assert.match(original.url, /^data:image\/jpeg;base64,/);
+    assert.notEqual(marked.url, original.url);
+    assert.equal(JSON.stringify(store.db), before);
+    assert.equal(await inbox.viewPhoto(dataDir, ref, false), null);
+    assert.equal(await inbox.viewPhoto(inbox.view().path, '0'.repeat(32), false), null);
+    assert.deepEqual(hits, ['a', 'b']);
     const unknown = path.join(inbox.view().path, 'IMG_9822.jpg');
     const alt = await jpeg(fs.readFileSync(path.join(__dirname, '../ui/img/nep-u-v-la-vu-dat.webp')));
     fs.writeFileSync(unknown, Buffer.from(alt, 'base64'));

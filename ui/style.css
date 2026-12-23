@@ -329,6 +329,13 @@ textarea {
   font-size: 13px;
   color: var(--muted);
 }
+#nextCopy {
+  color: #1459bf;
+  font-weight: 600;
+}
+#reset {
+  margin-right: auto;
+}
 .photos {
   margin-top: 14px;
   flex-wrap: wrap;
@@ -608,6 +615,18 @@ dialog textarea {
 dialog .actions {
   margin-top: 22px;
 }
+#geminiModal { width: min(560px, 94%); max-height: 92vh; overflow-y: auto; }
+#geminiModal label { font-size: 14px; font-weight: 600; }
+#geminiModal .slotField, #geminiModal select {
+  display: block; width: 100%; margin-top: 6px; min-width: 0; height: 42px;
+  padding: 8px 10px; background: white; border: 1px solid #cad6eb; border-radius: 8px;
+}
+.gmProduct { display: block; margin: 16px 0; }
+.gmButtons { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+#gmUsage, #geminiModal .gmPrivacy { font-size: 14px; line-height: 1.5; color: #485c78; }
+#gmNote { margin-top: 14px; }
+#gmNote[data-error=true] { color: #993817; }
+#gmPreview { margin: 12px 0; white-space: pre-wrap; padding: 14px; background: #f0f6ff; border-radius: 9px; }
 #approved {
   max-height: 140px;
   overflow: auto;

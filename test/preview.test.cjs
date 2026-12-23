@@ -5,6 +5,20 @@ const fs = require('node:fs'),
   os = require('node:os'),
   path = require('node:path');
 const { launch } = require('../app.cjs');
+const { browserGroup } = require('../lib/store.cjs');
+test('Tab nhóm chỉ nhận đúng trang chính trên hai tên miền Facebook cho máy tính', () => {
+  assert.deepEqual(
+    browserGroup('https://web.facebook.com/groups/example.vn/?ref=bookmarks'),
+    browserGroup('https://www.facebook.com/groups/example.vn/')
+  );
+  for (const url of [
+    'http://web.facebook.com/groups/example/',
+    'https://web.facebook.com.fake.test/groups/example/',
+    'https://web.facebook.com/groups/feed/',
+    'https://web.facebook.com/groups/example/posts/123/',
+    'https://m.facebook.com/groups/example/',
+  ]) assert.throws(() => browserGroup(url));
+});
 test(
   'Phiên riêng • chọn đúng tab, điền ảnh và chữ, giữ nguyên nút Đăng',
   { timeout: 60000 },
@@ -23,7 +37,7 @@ test(
     p.setDefaultTimeout(12000);
     const requests = [];
     // No connections to the real site. All other HTTP(S) routes are blocked in launch(test).
-    await ctx.route('https://www.facebook.com/groups/**', async (route) => {
+    await ctx.route(/^https:\/\/(?:www|web)\.facebook\.com\/groups\//, async (route) => {
       requests.push(route.request().url());
       const body =
         '<!doctype html><meta charset="utf-8"><title>Nhóm thử nghiệm | Facebook</title>' +
@@ -49,7 +63,7 @@ test(
     );
     assert.match(stale.error, /đổi hoặc đóng/);
     const b = await ctx.newPage();
-    await b.goto('https://www.facebook.com/groups/second/');
+    await b.goto('https://web.facebook.com/groups/second/');
     await p.click('#reloadTabs');
     await p.waitForFunction(() => document.querySelector('#tabTarget').options.length === 3);
     assert.ok(await p.locator('#draft').isDisabled());
@@ -67,6 +81,14 @@ test(
       expected.replace(/\s+/g, ' ').trim()
     );
     assert.equal(await b.locator('img').count(), 1);
+    const upload = await b.locator('input[type=file]').evaluate(async (el) => {
+      const file = el.files[0];
+      const bytes = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+      return { name: file.name, type: file.type, header: [...bytes] };
+    });
+    assert.match(upload.name, /\.jpg$/);
+    assert.equal(upload.type, 'image/jpeg');
+    assert.deepEqual(upload.header, [255, 216, 255]);
     assert.equal(await b.evaluate(() => window.sent), false);
     assert.ok(await b.isVisible('#post'));
     assert.equal(await a.isVisible('#post'), false);

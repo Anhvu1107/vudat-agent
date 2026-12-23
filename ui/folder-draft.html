@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Vũ Đạt • Hẹn nháp từ thư mục</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="folder-draft.css">
+  <script src="branding.js" defer></script>
+  <script src="folder-draft.js" defer></script>
+</head>
+<body>
+<input id="inboxRenderer" hidden type="file" accept="image/jpeg,image/png,image/webp">
+<header><div class="wrap top">
+  <img class="logo" src="img/vudat.svg" alt="Vũ Đạt">
+  <button class="fb" id="open">Mở thư mục ảnh</button>
+</div></header>
+<main class="wrap">
+  <div class="heading"><h1>Hẹn nháp từ thư mục</h1><span class="local">Tự đăng đã tắt</span></div>
+  <section class="card timer">
+    <h2 id="status" role="status">Đang kiểm tra lịch</h2>
+    <p id="path"></p>
+    <div id="setup" hidden>
+      <label class="check" id="ownLine" hidden><input type="checkbox" id="own"> <span id="ownLabel"></span></label>
+      <label id="groupLine">Link trang chính của một nhóm Facebook
+        <input type="url" id="group" placeholder="https://www.facebook.com/groups/…" autocomplete="off">
+      </label>
+      <label>Giờ trên máy <input type="datetime-local" id="when" step="1"></label>
+      <button class="primary" id="start">Hẹn điền nháp</button>
+    </div>
+    <div id="scheduled" hidden>
+      <div class="row"><strong id="time"></strong><button class="secondary" id="stop">Hủy lượt nháp</button></div>
+      <p id="target"></p>
+    </div>
+    <p id="error" role="alert"></p>
+    <p>Đến giờ, tool chọn một ảnh mới, gắn logo, viết bài và mở Facebook. Hãy giữ cửa sổ này mở.
+    Ảnh và chữ sẽ được đưa lên Facebook. Tool dừng trước khi bấm Đăng.</p>
+  </section>
+  <section class="card" id="result" hidden>
+    <div><h2 id="topic"></h2><p id="details"></p><p id="caption"></p></div>
+    <img id="photo" alt="Ảnh kèm bài đã xử lý">
+  </section>
+</main>
+</body>
+</html>
